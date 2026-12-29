@@ -1237,6 +1237,39 @@ svg .cv-box { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; 
 }
 
 </style>
+<style>
+/* Clean step cards & one-line-per-step layout (mobile friendly) */
+.ex-step { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--surface); margin-bottom: 0; }
+.ex-step summary { position: relative; padding: 11px 40px 11px 14px; font-weight: 700; font-size: 14.5px; line-height: 1.55; background: var(--surface-subtle); color: var(--ink); list-style: none; display: block; }
+.ex-step summary::-webkit-details-marker { display: none; }
+.ex-step summary::after { content: '\25B8'; position: absolute; right: 14px; top: 11px; font-size: 14px; color: var(--ink-muted); font-weight: 700; }
+.ex-step[open] > summary { border-bottom: 1px solid var(--border); }
+.ex-step[open] > summary::after { content: '\25BE'; }
+.ex-step-body { padding: 12px 14px; font-size: 15px; color: var(--ink-2); line-height: 1.75; background: var(--surface); border-top: 0; overflow-wrap: break-word; }
+.s-line { display: block; line-height: 1.7; overflow-wrap: break-word; }
+.s-line + .s-line { margin-top: 6px; padding-top: 7px; border-top: 1px dashed var(--border); }
+.s-steps-list { list-style: none; margin: 0; padding: 0; }
+.s-steps-list > li { position: relative; padding: 9px 0 2px 16px; margin: 0; border-top: 1px dashed var(--border); line-height: 1.7; }
+.s-steps-list > li:first-child { border-top: 0; padding-top: 0; }
+.s-steps-list > li::before { content: ''; position: absolute; left: 2px; top: 16px; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+.s-steps-list > li:first-child::before { top: 7px; }
+.m-nw { white-space: nowrap; }
+.ex-pitfall .s-steps-list > li { border-top-color: rgba(220,120,60,.25); }
+.ex-pitfall .s-steps-list > li::before { background: currentColor; }
+.voice-box .s-line + .s-line { border-top: 0; margin-top: 4px; padding-top: 0; }
+.voice-box .s-line { font-size: 14px; line-height: 1.7; }
+.step-result-box { margin-top: 12px; padding: 10px 13px; border-radius: 8px; background: var(--surface-subtle); border-left: 3px solid var(--accent); font-size: 14.5px; line-height: 1.7; color: var(--ink); }
+.step-result-title { font-weight: 700; margin-bottom: 4px; color: var(--ink); }
+.step-explain-box { margin-top: 10px; font-size: 14px; line-height: 1.75; color: var(--ink-2); background: var(--surface-subtle); border-radius: 8px; padding: 10px 12px; border-left: 3px solid var(--border); }
+.step-explain-box.ok { border-left-color: var(--phase-op, #16a34a); }
+.step-explain-box.bad { border-left-color: var(--phase-warn, #d97706); }
+.step-explain-head { font-weight: 700; margin-bottom: 4px; color: var(--ink); }
+@media (max-width: 640px) {
+  .ex-step summary { padding: 10px 36px 10px 12px; font-size: 14px; }
+  .ex-step summary::after { right: 12px; top: 10px; }
+  .ex-step-body { padding: 10px 12px; font-size: 14.5px; }
+}
+</style>
 </head>
 <body>
 <header class="topbar">
@@ -1554,6 +1587,108 @@ function mathify(s) {
     return out;
   }).join('');
 }
+
+/* Format multi-step solutions: each step / trial point on its own line, keep short math unbroken */
+function nowrapMathHtml(html) {
+  return String(html || '').split(/(<\/?[a-zA-Z][^>]*>)/g).map((part, idx) => {
+    if (idx % 2 === 1 || !part) return part;
+    return part.replace(/([A-Za-z\u03B1-\u03C9\u0391-\u03A9][A-Za-z0-9]*(?:\([^()]{0,14}\))?\s*=\s*[+\u2212\-]?\d*\.?\d+(?:\s*(?:\u2103|\u00B0C|kPa|MPa|kW|K|kmol(?:\/h)?))?|[A-Za-z]\s*=\s*\([0-9.,\s\u2212+-]+\)|[+\u2212\-\u00B1]?\d+(?:\.\d+)?\s*(?:\u2103|\u00B0C))/g, (m) => {
+      if (m.length > 32) return m;
+      return '<span class="m-nw">' + m + '</span>';
+    });
+  }).join('');
+}
+
+function stepBodyHTML(raw) {
+  const html = mathify(raw == null ? '' : String(raw));
+  if (!html) return '';
+  const hasBlockHtml = /<div\b|<table\b|<ul\b|<ol\b|<p\b|<br\s*\/?>/i.test(html);
+  const tokens = html.split(/(<\/?[a-zA-Z][^>]*>)/g);
+  const stack = [];
+  const lines = [];
+  let cur = '';
+  const flush = () => {
+    const t = cur.trim().replace(/[\uFF1B\u3002\s]+(?=(?:<\/[^>]+>\s*)*$)/, '').trim();
+    if (t) lines.push(t);
+    cur = '';
+  };
+  for (let i = 0; i < tokens.length; i++) {
+    const tk = tokens[i];
+    if (!tk) continue;
+    if (/^<\/?[a-zA-Z]/.test(tk)) {
+      const isClose = /^<\//.test(tk);
+      const mName = tk.match(/^<\/?([a-zA-Z0-9]+)/);
+      const name = mName ? mName[1].toLowerCase() : '';
+      const selfClose = /\/>$/.test(tk) || /^(br|img|hr|input|meta|link)$/.test(name);
+      if (name === 'br') { flush(); continue; }
+      cur += tk;
+      if (isClose) {
+        const pos = stack.lastIndexOf(name);
+        if (pos >= 0) stack.splice(pos);
+      } else if (!selfClose && name) {
+        stack.push(name);
+      }
+      continue;
+    }
+    if (hasBlockHtml) {
+      cur += tk;
+      continue;
+    }
+    for (let k = 0; k < tk.length; k++) {
+      const ch = tk[k];
+      cur += ch;
+      if (stack.length === 0 && (ch === '\uFF1B' || ch === '\u3002')) {
+        if (ch === '\u3002' && /^\s*(<\/[^>]+>\s*)*$/.test(tk.slice(k + 1)) && i >= tokens.length - 2) {
+          // final period at very end: keep in cur so flush trims cleanly
+        }
+        flush();
+      }
+    }
+  }
+  flush();
+  // Further split long lines at '，' before standalone math/result clauses (e.g. ，K=(...) or ，平衡气相 y=...)
+  const expandedLines = [];
+  for (const ln of lines) {
+    if (ln.length < 22 || ln.indexOf('，') < 0) { expandedLines.push(ln); continue; }
+    const parts = ln.split(/(<\/?[a-zA-Z][^>]*>)/g);
+    const st = [];
+    let buf = '';
+    const subLines = [];
+    for (const tk of parts) {
+      if (!tk) continue;
+      if (/^<\/?[a-zA-Z]/.test(tk)) {
+        const mN = tk.match(/^<\/?([a-zA-Z0-9]+)/);
+        const nm = mN ? mN[1].toLowerCase() : '';
+        const sc = /\/>$/.test(tk) || /^(br|img|hr)$/.test(nm);
+        if (/^<\//.test(tk)) { const p = st.lastIndexOf(nm); if (p >= 0) st.splice(p); }
+        else if (!sc && nm) st.push(nm);
+        buf += tk;
+        continue;
+      }
+      for (let q = 0; q < tk.length; q++) {
+        const c = tk[q];
+        if (c === '，' && st.length === 0) {
+          const rest = tk.slice(q + 1).replace(/^\s+/, '');
+          if (/^(收敛|此时|平衡气相|平衡液相|平衡组成|回流比|塔顶|塔釜)/.test(rest) || /^[Kxy][<sub\s=]/i.test(rest)) {
+            const t1 = buf.replace(/[，\uFF1B\s]+(?=(?:<\/[^>]+>\s*)*$)/, '').trim();
+            if (t1) subLines.push(t1);
+            buf = '';
+            continue;
+          }
+        }
+        buf += c;
+      }
+    }
+    if (buf.trim()) subLines.push(buf.trim());
+    if (subLines.length > 1) expandedLines.push(...subLines);
+    else expandedLines.push(ln);
+  }
+  if (expandedLines.length <= 1) {
+    return '<div class="s-line">' + nowrapMathHtml(html) + '</div>';
+  }
+  return expandedLines.map(l => '<div class="s-line">' + nowrapMathHtml(l) + '</div>').join('');
+}
+
 
 /* Exam-tiered closed-book cloze span:
    tier = 'must' (exam-unprovided / must memorize) | 'provided' (exam-provided formula) */
@@ -13002,13 +13137,13 @@ function renderChapterExamplesHTML(chId, examples) {
               ${ex.steps.map((st, idx) => `
                 <details class="ex-step" ${idx === 0 ? 'open' : ''}>
                   <summary>${mathify(st.title || `第 ${idx + 1} 步`)}</summary>
-                  <div class="ex-step-body">${mathify(st.body || '')}</div>
+                  <div class="ex-step-body">${stepBodyHTML(st.body || '')}</div>
                 </details>
               `).join('')}
             </div>
           ` : ''}
 
-          ${ex.answer ? `<div class="panel-subtle" style="margin-top:10px;font-size:var(--text-sm);line-height:1.75"><strong>参考答案：</strong>${mathify(ex.answer)}</div>` : ''}
+          ${ex.answer ? `<div class="step-result-box"><div class="step-result-title">参考答案</div>${stepBodyHTML(ex.answer)}</div>` : ''}
           ${ex.trap ? `<div class="ex-pitfall"><strong>避坑提醒：</strong>${mathify(ex.trap)}</div>` : ''}
         </article>
       `;
@@ -13036,11 +13171,11 @@ function renderChapterShortsHTML(shorts) {
         <div class="short-compare">
           <div class="voice-box official">
             <span class="voice-label">【课件 / 红笔原文表述】</span>
-            <div>${mathify(sh.officialText || '')}</div>
+            <div>${stepBodyHTML(sh.officialText || '')}</div>
           </div>
           <div class="voice-box plain">
             <span class="voice-label">【自己话说 · 考场好记版】</span>
-            <div>${mathify(sh.plainText || '')}</div>
+            <div>${stepBodyHTML(sh.plainText || '')}</div>
           </div>
         </div>
 
@@ -13388,14 +13523,14 @@ function renderBigViewHTML() {
                 ${bp.steps.map((st, idx) => `
                   <details class="ex-step" ${idx === 0 ? 'open' : ''}>
                     <summary>${typeof st === 'string' ? `第 ${idx + 1} 步` : mathify(st.title || `第 ${idx + 1} 步`)}</summary>
-                    <div class="ex-step-body">${typeof st === 'string' ? mathify(st) : mathify(st.body || '')}</div>
+                    <div class="ex-step-body">${stepBodyHTML(typeof st === 'string' ? st : (st.body || ''))}</div>
                   </details>
                 `).join('')}
               </div>
             ` : ''}
 
-            ${bp.answer ? `<div class="panel-subtle" style="margin-top:10px;font-size:var(--text-sm);line-height:1.75"><strong>最终结果：</strong>${mathify(bp.answer)}</div>` : ''}
-            ${traps.length ? `<div class="ex-pitfall"><strong>易错点提醒：</strong>${traps.map(t => mathify(t)).join('；')}</div>` : ''}
+            ${bp.answer ? `<div class="step-result-box"><div class="step-result-title">最终结果</div>${stepBodyHTML(bp.answer)}</div>` : ''}
+            ${traps.length ? `<div class="ex-pitfall"><div style="margin-bottom:2px;font-weight:700">易错点提醒</div><ul class="s-steps-list">${traps.map(t => `<li>${stepBodyHTML(t)}</li>`).join('')}</ul></div>` : ''}
           </article>
         `;
       }).join('') : `<div class="panel panel-pad" style="color:var(--ink-muted)">该筛选条件下暂无计算大题。</div>`}
@@ -13422,18 +13557,18 @@ function renderBigViewHTML() {
           <div class="short-compare">
             <div class="voice-box official">
               <span class="voice-label">【课件 / 红笔原文表述】</span>
-              <div>${mathify(sh.officialText || '')}</div>
+              <div>${stepBodyHTML(sh.officialText || '')}</div>
             </div>
             <div class="voice-box plain">
               <span class="voice-label">【自己话说 · 理解速记版】</span>
-              <div>${mathify(sh.plainText || '')}</div>
+              <div>${stepBodyHTML(sh.plainText || '')}</div>
             </div>
           </div>
 
           ${(sh.keyPoints && sh.keyPoints.length) ? `
             <details class="ex-step">
               <summary>展开采分点清单（${sh.keyPoints.length} 条）</summary>
-              <div class="ex-step-body"><ul style="margin:0">${sh.keyPoints.map(pt => `<li>${mathify(pt)}</li>`).join('')}</ul></div>
+              <div class="ex-step-body"><ul class="s-steps-list">${sh.keyPoints.map(pt => `<li>${stepBodyHTML(pt)}</li>`).join('')}</ul></div>
             </details>
           ` : ''}
         </article>
@@ -13617,7 +13752,7 @@ function renderMockViewHTML() {
                   </button>`;
                 }).join('')}
               </div>
-              ${done ? `<div class="q-fb ${picked === it.answer ? 'ok' : 'bad'}"><strong>${picked === it.answer ? `回答正确 (+${pts} 分)` : `正确答案：${String.fromCharCode(65 + it.answer)}`}</strong> · ${mathify(it.explain || '')}</div>` : ''}
+              ${done ? `<div class="step-explain-box ${picked === it.answer ? 'ok' : 'bad'}"><div class="step-explain-head">${picked === it.answer ? `回答正确（+${pts} 分）` : `正确答案：${String.fromCharCode(65 + it.answer)}`}</div>${stepBodyHTML(it.explain || '')}</div>` : ''}
               ${renderFormulaJumpChips(it.formulaIds)}
             </article>
           `;
@@ -13647,9 +13782,9 @@ function renderMockViewHTML() {
             <details class="ex-step">
               <summary>展开参考解答与采分标准（${pts} 分）</summary>
               <div class="ex-step-body">
-                ${it.answer ? `<div style="margin-bottom:8px"><strong>参考答案：</strong>${mathify(it.answer)}</div>` : ''}
-                ${stepsArr.length ? `<ul style="margin:0 0 10px">${stepsArr.map(s => `<li>${typeof s === 'string' ? mathify(s) : `<strong>${esc(s.title || '')}：</strong>${mathify(s.body || '')}`}</li>`).join('')}</ul>` : ''}
-                ${it.explain ? `<div style="margin-bottom:10px;color:var(--ink-muted)">${mathify(it.explain)}</div>` : ''}
+                ${it.answer ? `<div class="step-result-box" style="margin-top:0;margin-bottom:10px"><div class="step-result-title">参考答案</div>${typeof it.answer === 'string' ? stepBodyHTML(it.answer) : mathify(String(it.answer))}</div>` : ''}
+                ${stepsArr.length ? `<div style="margin-bottom:10px"><ul class="s-steps-list">${stepsArr.map(s => `<li>${typeof s === 'string' ? stepBodyHTML(s) : (`<div style="font-weight:700;margin-bottom:4px;color:var(--ink)">${esc(s.title || '')}</div>` + stepBodyHTML(s.body || ''))}</li>`).join('')}</ul></div>` : ''}
+                ${it.explain ? `<div style="margin-bottom:10px;color:var(--ink-muted)">${stepBodyHTML(it.explain)}</div>` : ''}
                 <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
                   <span style="font-size:var(--text-sm);color:var(--ink-muted)">自评记分：</span>
                   ${uniqueScores.map(v => `<button type="button" class="action-btn ${myScore === v ? 'primary' : ''}" style="padding:4px 10px" data-mock-score="${esc(it.id)}:${v}">${v} 分</button>`).join('')}
@@ -13739,7 +13874,7 @@ function renderSingleQuizCardHTML(q, displayIdx) {
           </button>`;
         }).join('')}
       </div>
-      ${done ? `<div class="q-fb ${r.correct ? 'ok' : 'bad'}"><strong>${r.correct ? '回答正确' : `正确答案：${String.fromCharCode(65 + q.answer)}`}</strong> · ${mathify(q.explain || '')}</div>` : ''}
+      ${done ? `<div class="step-explain-box ${r.correct ? 'ok' : 'bad'}"><div class="step-explain-head">${r.correct ? '回答正确' : `正确答案：${String.fromCharCode(65 + q.answer)}`}</div>${stepBodyHTML(q.explain || '')}</div>` : ''}
     `;
   } else if (q.type === 'multi') {
     const picked = Array.isArray(r.picked) ? r.picked : [];
@@ -13763,7 +13898,7 @@ function renderSingleQuizCardHTML(q, displayIdx) {
         }).join('')}
       </div>
       ${!done ? `<button type="button" class="action-btn primary" data-q-submit="${esc(q.id)}" ${picked.length ? '' : 'disabled'}>提交多选答案</button>` : ''}
-      ${done ? `<div class="q-fb ${r.correct ? 'ok' : 'bad'}"><strong>${r.correct ? '全选正确' : `正确答案：${ansArr.map(i => String.fromCharCode(65 + i)).join('')}`}</strong> · ${mathify(q.explain || '')}</div>` : ''}
+      ${done ? `<div class="step-explain-box ${r.correct ? 'ok' : 'bad'}"><div class="step-explain-head">${r.correct ? '全选正确' : `正确答案：${ansArr.map(i => String.fromCharCode(65 + i)).join('')}`}</div>${stepBodyHTML(q.explain || '')}</div>` : ''}
     `;
   } else if (q.type === 'num') {
     const done = r.correct !== undefined;
@@ -13775,7 +13910,7 @@ function renderSingleQuizCardHTML(q, displayIdx) {
           ? `<button type="button" class="action-btn primary" data-q-num-check="${esc(q.id)}">核对答案</button>`
           : `<button type="button" class="action-btn" data-q-retry="${esc(q.id)}">重做此题</button>`}
       </div>
-      ${done ? `<div class="q-fb ${r.correct ? 'ok' : 'bad'}"><strong>${r.correct ? '数值正确' : `参考答案：${esc(q.answer)}${q.unit ? ' ' + mathify(q.unit) : ''}（允许误差 ±${esc(q.tol != null ? q.tol : 0.02)}）`}</strong> · ${mathify(q.explain || '')}</div>` : ''}
+      ${done ? `<div class="step-explain-box ${r.correct ? 'ok' : 'bad'}"><div class="step-explain-head">${r.correct ? '数值正确' : `参考答案：${esc(q.answer)}${q.unit ? ' ' + mathify(q.unit) : ''}（允许误差 ±${esc(q.tol != null ? q.tol : 0.02)}）`}</div>${stepBodyHTML(q.explain || '')}</div>` : ''}
     `;
   } else {
     const pts = Array.isArray(q.points) ? q.points : (Array.isArray(q.keyPoints) ? q.keyPoints : []);
@@ -13783,9 +13918,9 @@ function renderSingleQuizCardHTML(q, displayIdx) {
       <details class="ex-step" ${r.selfOk !== undefined ? 'open' : ''}>
         <summary>展开参考要点与自评</summary>
         <div class="ex-step-body">
-          ${pts.length ? `<ul style="margin:0 0 8px">${pts.map(p => `<li>${mathify(p)}</li>`).join('')}</ul>` : ''}
-          ${q.answer && typeof q.answer === 'string' ? `<div style="margin-bottom:8px">${mathify(q.answer)}</div>` : ''}
-          ${q.explain ? `<div style="color:var(--ink-muted);margin-bottom:10px">${mathify(q.explain)}</div>` : ''}
+          ${pts.length ? `<ul class="s-steps-list" style="margin-bottom:8px">${pts.map(p => `<li>${stepBodyHTML(p)}</li>`).join('')}</ul>` : ''}
+          ${q.answer && typeof q.answer === 'string' ? `<div class="step-result-box" style="margin-top:0;margin-bottom:10px">${stepBodyHTML(q.answer)}</div>` : ''}
+          ${q.explain ? `<div style="color:var(--ink-muted);margin-bottom:10px">${stepBodyHTML(q.explain)}</div>` : ''}
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             <button type="button" class="action-btn ${r.selfOk === true ? 'done-on' : ''}" data-q-self="1" data-q-id="${esc(q.id)}">已掌握</button>
             <button type="button" class="action-btn" style="${r.selfOk === false ? 'border-color:var(--phase-warn);color:var(--phase-warn)' : ''}" data-q-self="0" data-q-id="${esc(q.id)}">记入错题再练</button>
