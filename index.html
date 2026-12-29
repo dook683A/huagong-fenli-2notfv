@@ -1270,6 +1270,71 @@ svg .cv-box { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; 
   .ex-step-body { padding: 10px 12px; font-size: 14.5px; }
 }
 </style>
+
+<style id="v8-fenli-polish">
+/* === P0 Fix: Zero topbar clipping at 1280~1440px (all 10 nav links including 原图库 stay fully visible!) === */
+.topbar-in { padding: 0 12px; gap: 8px; }
+.brand-name { font-size: 0.96rem; }
+.main-nav { gap: 1px; }
+.nav-link { padding: 5px 6.5px; font-size: 12.5px; }
+.nav-score { margin-left: 2px; font-size: 11px; }
+.top-tools { gap: 4px; }
+.tool-switch { padding: 5px 7px; font-size: 12px; gap: 4px; }
+.cloze-mode-btn { padding: 4px 6px; font-size: 11.5px; }
+@media (max-width: 1480px) {
+  .top-tools .tool-switch .hide-sm { display: none; }
+  .cloze-mode-seg { display: none; }
+  body.cloze-on .cloze-mode-seg { display: inline-flex; }
+}
+@media (max-width: 1220px) {
+  .nav-score { display: none; }
+  .nav-link { padding: 5px 5.5px; font-size: 12px; }
+}
+
+/* === P1: Four-Subject Quick Switcher === */
+.suite-wrap { position: relative; }
+.suite-btn { font-weight: 700; }
+.suite-menu {
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 260;
+  width: 238px; background: var(--surface, #fff); border: 1px solid var(--border-strong, #cbd5e1);
+  border-radius: 12px; box-shadow: 0 12px 30px rgba(15, 28, 42, 0.22);
+  padding: 6px; display: none; flex-direction: column; gap: 3px;
+}
+.suite-wrap.open .suite-menu { display: flex; }
+.suite-head {
+  font-size: 11px; font-weight: 700; color: var(--ink-muted, #64748b);
+  padding: 4px 8px 5px; border-bottom: 1px solid var(--border, #e2e8f0); margin-bottom: 2px;
+}
+.suite-menu a {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 9px; border-radius: 8px; font-size: 13px; font-weight: 700;
+  color: var(--ink, #0f172a); text-decoration: none;
+}
+.suite-menu a:hover { background: var(--surface-subtle, #f1f5f9); }
+.suite-menu a.cur { background: var(--accent-soft, #e0f2fe); color: var(--accent-ink, #0369a1); }
+.suite-menu a em { font-style: normal; font-size: 11px; font-weight: 600; color: var(--ink-muted, #64748b); }
+
+/* === P1: Mobile Fixed 5-Button Bottom Nav Bar === */
+.mob-bnav { display: none; }
+@media (max-width: 720px) {
+  .app-shell { padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important; }
+  .mob-bnav {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 150;
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    background: var(--surface, #fff); border-top: 1px solid var(--border, #d4dfea);
+    padding: 4px 4px calc(5px + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 -4px 16px rgba(15, 28, 42, 0.08);
+  }
+  .mob-bnav a, .mob-bnav button {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    border: 0; background: transparent; color: var(--ink-2, #354a60);
+    font-size: 10.5px; font-weight: 700; padding: 5px 2px; border-radius: 8px; text-decoration: none; cursor: pointer;
+  }
+  .mob-bnav .mi { font-size: 16px; line-height: 1.1; }
+  .mob-bnav .on { color: var(--accent-ink, #0b466c); background: var(--accent-soft, #e1eff8); }
+}
+</style>
+
 </head>
 <body>
 <header class="topbar">
@@ -1300,6 +1365,18 @@ svg .cv-box { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; 
     </nav>
 
     <div class="top-tools">
+      <div class="suite-wrap" id="suiteWrap">
+        <button type="button" class="tool-switch suite-btn" id="suiteBtn" title="切换其他三门化工期末复习工作台" aria-expanded="false">
+          <span aria-hidden="true">📚</span><span class="suite-lbl">四科</span><span aria-hidden="true">▾</span>
+        </button>
+        <div class="suite-menu" id="suiteMenu" role="menu">
+          <div class="suite-head">四科期末工作台一键互切</div>
+          <a href="https://dook683a.github.io/huagong-relixue-orzw70/"><span>🔥 化工热力学</span><em>闭卷 120m</em></a>
+          <a href="https://dook683a.github.io/huagong-fenli-2notfv/" class="cur"><span>⚗️ 化工分离过程</span><em>当前</em></a>
+          <a href="https://dook683a.github.io/shiyou-lianzhi-wdlb5e/"><span>🛢️ 石油炼制工程</span><em>蒸馏50分</em></a>
+          <a href="https://dook683a.github.io/huagong-yuanli-fpokn2/"><span>🏗️ 化工原理（下）</span><em>塔图式联动</em></a>
+        </div>
+      </div>
       <button type="button" class="tool-switch" id="btnCloze" title="闭卷背公式：考场模式仅遮罩卷面不给公式，全遮模式隐藏全部公式">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
         <span class="hide-sm">闭卷背诵</span>
@@ -1329,7 +1406,7 @@ svg .cv-box { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; 
 </header>
 
 <main class="app-shell" id="app">
-  <section class="panel panel-pad" style="max-width:700px;margin:28px auto">
+  <section class="panel panel-pad" id="bootFallback" style="max-width:700px;margin:28px auto">
     <h1 style="font-size:1.25rem;margin-bottom:10px">请在系统浏览器中打开化工分离期末复习工作台</h1>
     <p style="color:var(--ink-2)">如果您看到此提示且下方未自动加载，请使用 Microsoft Edge / Chrome / Safari 打开，或双击目录中的 <code>一键启动复习网站.bat</code>。</p>
   </section>
@@ -1576,14 +1653,52 @@ const sb = (a, b) => `${a}<sub>${b}</sub>`;
 const sp = (a, b) => `${a}<sup>${b}</sup>`;
 
 /* Lightweight HTML-safe math formatter for inline text (never mutates HTML tag attributes) */
+function _fenliFrac(num, den) {
+  return '<span class="frac"><span class="fnum">' + num + '</span><span class="fden">' + den + '</span></span>';
+}
+function _fenliFractionize(seg) {
+  if (!seg || seg.indexOf('/') === -1) return seg;
+  var UNIT_DEN = /^(?:h|s|min|kg|kmol|mol|m|m2|m3|m²|m³|K|℃|kPa|MPa|Pa|L|d|hr|次|题|页|分|块|套|人|个|年|月|日)$/i;
+  var UNIT_NUM = /(?:kmol|mol|kg|kJ|kcal|kW|MW|W|m|m²|m³|cm|mm|kPa|MPa|Pa|L|g|mg)$/i;
+  var out = seg;
+  // 1) Rachford-Rice & bracketed numerator/denominator fractions
+  out = out.replace(/\(([^()]{2,36})\)\s*([A-Za-zα-ωΑ-Ω](?:<sub>[^<]+<\/sub>)?)\s*\/\s*\[([^\[\]]{3,48})\]/g, function (_, a, b, c) {
+    return _fenliFrac('(' + a + ') ' + b, c);
+  });
+  out = out.replace(/\(([^()]{2,40})\)\s*\/\s*\(([^()]{2,40})\)/g, function (m, a, b) {
+    if (/[\u4e00-\u9fa5]/.test(a) || /[\u4e00-\u9fa5]/.test(b)) return m;
+    return _fenliFrac(a, b);
+  });
+  out = out.replace(/\(([^()]{2,40})\)\s*\/\s*([A-Za-zα-ωΑ-Ω0-9]+(?:<sub>[^<]+<\/sub>)?(?:<sup>[^<]+<\/sup>)?)/g, function (m, a, b) {
+    if (/[\u4e00-\u9fa5]/.test(a) || UNIT_DEN.test(b)) return m;
+    return _fenliFrac(a, b);
+  });
+  // 2) Subscripted or superscripted algebraic ratios: y_i / K_i, z_i / K_i, N_R / N_S, p_i^s / p, x_{LK,W} / x_{HK,D}, z_{HK,F} / z_{LK,F}
+  out = out.replace(/([A-Za-zα-ωΑ-ΩΔ](?:<sub>[^<]+<\/sub>|<sup>[^<]+<\/sup>){1,2})\s*\/\s*([A-Za-zα-ωΑ-ΩΔ](?:<sub>[^<]+<\/sub>|<sup>[^<]+<\/sup>){0,2})/g, function (m, a, b) {
+    if (UNIT_DEN.test(b)) return m;
+    return _fenliFrac(a, b);
+  });
+  // 3) Plain single-letter ratio pairs common in separation: W/D, L/V, V/L, D/B, S/F, R/(R+1)
+  out = out.replace(/(^|[^A-Za-z0-9_\/<])([A-Za-zα-ωΑ-Ω])\s*\/\s*\(([^()]{2,24})\)/g, function (m, pre, a, b) {
+    if (/[\u4e00-\u9fa5]/.test(b)) return m;
+    return pre + _fenliFrac(a, b);
+  });
+  out = out.replace(/(^|[^A-Za-z0-9_\/<])(L|V|W|D|B|S|F|G|K|y|x|z)\s*\/\s*(V|L|D|B|F|W|K|G|x|y|z)(?![A-Za-z0-9_\/])/g, function (m, pre, a, b) {
+    if (UNIT_NUM.test(a) || UNIT_DEN.test(b)) return m;
+    return pre + _fenliFrac(a, b);
+  });
+  return out;
+}
 function mathify(s) {
   if (s == null) return '';
-  return String(s).split(/(<[^>]+>)/g).map((part, idx) => {
+  return String(s).split(/(<[^>]+>)/g).map(function (part, idx) {
     if (idx % 2 === 1) return part;
-    let out = part;
-    out = out.replace(/([A-Za-zα-ωΑ-Ω])_\{([^}]+)\}/g, '$1<sub>$2</sub>');
-    out = out.replace(/([A-Za-zα-ωΑ-Ω])\^\{([^}]+)\}/g, '$1<sup>$2</sup>');
-    out = out.replace(/(?<![A-Za-z0-9_-])([A-Za-zα-ωΑ-Ω])_([A-Za-z0-9,]+)(?![A-Za-z0-9_])/g, '$1<sub>$2</sub>');
+    var out = part;
+    out = out.replace(/([A-Za-zα-ωΑ-ΩΔ])_\{([^}]+)\}/g, '$1<sub>$2</sub>');
+    out = out.replace(/([A-Za-zα-ωΑ-ΩΔ])\^\{([^}]+)\}/g, '$1<sup>$2</sup>');
+    out = out.replace(/([A-Za-zα-ωΑ-ΩΔ])\^([a-z0-9*]+)/g, '$1<sup>$2</sup>');
+    out = out.replace(/(^|[^A-Za-z0-9_-])([A-Za-zα-ωΑ-ΩΔ])_([A-Za-z0-9,]+)(?![A-Za-z0-9_])/g, '$1$2<sub>$3</sub>');
+    out = _fenliFractionize(out);
     return out;
   }).join('');
 }
@@ -5921,7 +6036,7 @@ QUIZ_BANK.forEach(q => { QUIZ_MAP[q.id] = q; });
           <text x="22" y="164" font-size="11.5" font-weight="800" fill="${inColor}">${inName}</text>
           <text x="22" y="181" font-size="10.5" fill="var(--ink)">变量数：${perStream} = ${isC3 ? C + 3 : C + 2}</text>
           <text x="22" y="197" font-size="9.8" fill="var(--ink-2)">${inSub}</text>
-          <text x="22" y="211" font-size="9.5" font-weight="700" fill="var(--accent-ink)">进料固定 N_D(i)</text>
+          <text x="22" y="211" font-size="9.5" font-weight="700" fill="var(--accent-ink)">进料固定 N<tspan dy="2.6" font-size="72%">D</tspan><tspan dy="-2.6">​</tspan>(i)</text>
         </g>
 
         <!-- Heat Load Q (Bottom) -->
@@ -5929,7 +6044,7 @@ QUIZ_BANK.forEach(q => { QUIZ_MAP[q.id] = q; });
           <line x1="266" y1="${qY1}" x2="266" y2="${qY2}" stroke="${hlStroke('heat', 'var(--phase-op)')}" stroke-width="${hlW('heat', 2.8)}" marker-end="url(#iArrQ)"/>
           <rect x="172" y="310" width="190" height="44" rx="8" fill="var(--surface)" stroke="${hlStroke('adj', 'var(--phase-op)')}" stroke-width="${hlW('adj', 1.6)}"/>
           <text x="267" y="328" text-anchor="middle" font-size="11" font-weight="800" fill="var(--phase-op)">${qText} (1 个变量)</text>
-          <text x="267" y="345" text-anchor="middle" font-size="10" fill="var(--ink-2)">能量衡算 1 个 · 可调变量 N_u = 1</text>
+          <text x="267" y="345" text-anchor="middle" font-size="10" fill="var(--ink-2)">能量衡算 1 个 · 可调变量 N<tspan dy="2.6" font-size="72%">u</tspan><tspan dy="-2.6">​</tspan> = 1</text>
         </g>
 
         <!-- Overhead Vapor Product V0 (Top Right) -->
@@ -5938,7 +6053,7 @@ QUIZ_BANK.forEach(q => { QUIZ_MAP[q.id] = q; });
           <rect x="396" y="78" width="136" height="68" rx="8" fill="var(--surface)" stroke="${hlStroke('streams', 'var(--phase-vapor)')}" stroke-width="${hlW('streams', 1.5)}"/>
           <text x="406" y="97" font-size="11.2" font-weight="800" fill="var(--phase-vapor)">平衡气相 V₀</text>
           <text x="406" y="113" font-size="10" fill="var(--ink)">变量：${perStream} = ${isC3 ? C + 3 : C + 2}</text>
-          <text x="406" y="128" font-size="9.6" fill="var(--ink-2)">T_V0, p_V0, V₀, y₀</text>
+          <text x="406" y="128" font-size="9.6" fill="var(--ink-2)">T<tspan dy="2.6" font-size="72%">V0,</tspan><tspan dy="-2.6">​</tspan> p<tspan dy="2.6" font-size="72%">V0,</tspan><tspan dy="-2.6">​</tspan> V₀, y₀</text>
           <text x="406" y="141" font-size="9.2" fill="var(--ink-muted)">${isCond ? '饱和气相馏出物 D' : '返回塔底上升蒸汽'}</text>
         </g>
 
@@ -5948,7 +6063,7 @@ QUIZ_BANK.forEach(q => { QUIZ_MAP[q.id] = q; });
           <rect x="396" y="216" width="136" height="68" rx="8" fill="var(--surface)" stroke="${hlStroke('streams', 'var(--phase-liquid)')}" stroke-width="${hlW('streams', 1.5)}"/>
           <text x="406" y="235" font-size="11.2" font-weight="800" fill="var(--phase-liquid)">平衡液相 L₀</text>
           <text x="406" y="251" font-size="10" fill="var(--ink)">变量：${perStream} = ${isC3 ? C + 3 : C + 2}</text>
-          <text x="406" y="266" font-size="9.6" fill="var(--ink-2)">T_L0, p_L0, L₀, x₀</text>
+          <text x="406" y="266" font-size="9.6" fill="var(--ink-2)">T<tspan dy="2.6" font-size="72%">L0,</tspan><tspan dy="-2.6">​</tspan> p<tspan dy="2.6" font-size="72%">L0,</tspan><tspan dy="-2.6">​</tspan> L₀, x₀</text>
           <text x="406" y="279" font-size="9.2" fill="var(--ink-muted)">${isCond ? '饱和回流液回塔' : '饱和釜液产品 W'}</text>
         </g>
 
@@ -5957,8 +6072,8 @@ QUIZ_BANK.forEach(q => { QUIZ_MAP[q.id] = q; });
           <path d="M 464 146 L 464 216" fill="none" stroke="var(--phase-eq)" stroke-width="2" stroke-dasharray="4 3"/>
           <rect x="386" y="155" width="148" height="52" rx="7" fill="var(--phase-eq-soft)" stroke="${hlStroke('pe', 'var(--phase-eq)')}" stroke-width="${hlW('pe', 1.4)}"/>
           <text x="460" y="171" text-anchor="middle" font-size="10" font-weight="800" fill="var(--phase-eq)">相平衡约束 C+2 = ${C + 2}</text>
-          <text x="460" y="186" text-anchor="middle" font-size="9.2" fill="var(--ink-2)">T_V0 = T_L0 · p_V0 = p_L0</text>
-          <text x="460" y="200" text-anchor="middle" font-size="9.2" fill="var(--ink-2)">f_i(V) = f_i(L) (共 C 个)</text>
+          <text x="460" y="186" text-anchor="middle" font-size="9.2" fill="var(--ink-2)">T<tspan dy="2.6" font-size="72%">V0</tspan><tspan dy="-2.6">​</tspan> = T<tspan dy="2.6" font-size="72%">L0</tspan><tspan dy="-2.6">​</tspan> · p<tspan dy="2.6" font-size="72%">V0</tspan><tspan dy="-2.6">​</tspan> = p<tspan dy="2.6" font-size="72%">L0</tspan><tspan dy="-2.6">​</tspan></text>
+          <text x="460" y="200" text-anchor="middle" font-size="9.2" fill="var(--ink-2)">f<tspan dy="2.6" font-size="72%">i</tspan><tspan dy="-2.6">​</tspan>(V) = f<tspan dy="2.6" font-size="72%">i</tspan><tspan dy="-2.6">​</tspan>(L) (共 C 个)</text>
         </g>
       `;
     } else {
@@ -6020,7 +6135,7 @@ QUIZ_BANK.forEach(q => { QUIZ_MAP[q.id] = q; });
         <!-- Adiabatic & No Adjustable Variable Callout -->
         <g data-sym="P">
           <rect x="136" y="304" width="268" height="50" rx="8" fill="var(--phase-eq-soft)" stroke="${hlStroke('adj', 'var(--phase-eq)')}" stroke-width="${hlW('adj', 1.5)}"/>
-          <text x="270" y="324" text-anchor="middle" font-size="11" font-weight="800" fill="var(--phase-eq)">绝热级无外部 Q · 可调设计变量 N_u = 0</text>
+          <text x="270" y="324" text-anchor="middle" font-size="11" font-weight="800" fill="var(--phase-eq)">绝热级无外部 Q · 可调设计变量 N<tspan dy="2.6" font-size="72%">u</tspan><tspan dy="-2.6">​</tspan> = 0</text>
           <text x="270" y="343" text-anchor="middle" font-size="10" fill="var(--ink-2)">固定变量 = 两股进料 2(C+2) + 级压 p (1) = 2C + 5</text>
         </g>
       `;
@@ -6044,11 +6159,11 @@ QUIZ_BANK.forEach(q => { QUIZ_MAP[q.id] = q; });
         <g data-sym="C">
           <rect x="10" y="10" width="520" height="36" rx="7" fill="var(--surface-subtle)" stroke="var(--border)"/>
           <text x="22" y="32" font-size="11.5" font-weight="800" fill="var(--ink)">${_esc(u.name)} · C = ${C} 组分 · 物流 n = ${u.nStreams} · ${u.hasQ ? '含热流 Q' : '绝热无 Q'}</text>
-          <text x="518" y="32" text-anchor="end" font-size="11.5" font-weight="800" fill="var(--accent-ink)">N_D = ${_esc(ndLabel)}</text>
+          <text x="518" y="32" text-anchor="end" font-size="11.5" font-weight="800" fill="var(--accent-ink)">N<tspan dy="2.6" font-size="72%">D</tspan><tspan dy="-2.6">​</tspan> = ${_esc(ndLabel)}</text>
         </g>
 
         <!-- Formula Strip inside Blueprint -->
-        <text x="270" y="61" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--ink-muted)">N_D = N_V(${nvLabel}) − N_C(${ncLabel})  |  点击图中控制体 / 物流 / 热量可联动查看符号定义</text>
+        <text x="270" y="61" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--ink-muted)">N<tspan dy="2.6" font-size="72%">D</tspan><tspan dy="-2.6">​</tspan> = N<tspan dy="2.6" font-size="72%">V</tspan><tspan dy="-2.6">​</tspan>(${nvLabel}) − N<tspan dy="2.6" font-size="72%">C</tspan><tspan dy="-2.6">​</tspan>(${ncLabel})  |  点击图中控制体 / 物流 / 热量可联动查看符号定义</text>
 
         ${bodySvg}
       </svg>
@@ -6847,7 +6962,7 @@ QUIZ_BANK.forEach(q => { QUIZ_MAP[q.id] = q; });
         <!-- Header Rule Bar -->
         <rect x="10" y="8" width="600" height="32" rx="6" fill="var(--surface-subtle)" stroke="var(--border)"/>
         <text x="20" y="28" font-size="11.5" font-weight="800" fill="var(--ink)">塔顶状态判定 (复习1 P27)：${isBubble ? '全凝器 → 采出液相 D → 泡点计算' : '分凝器 → 采出气相 D → 露点计算'}</text>
-        <text x="600" y="28" text-anchor="end" font-size="11.5" font-weight="800" fill="${prodCol}">${isBubble ? 'ΣK_i x_i = 1' : 'Σy_i / K_i = 1'}</text>
+        <text x="600" y="28" text-anchor="end" font-size="11.5" font-weight="800" fill="${prodCol}">${isBubble ? 'ΣK<tspan dy="2.6" font-size="72%">i</tspan><tspan dy="-2.6">​</tspan> x<tspan dy="2.6" font-size="72%">i</tspan><tspan dy="-2.6">​</tspan> = 1' : 'Σy<tspan dy="2.6" font-size="72%">i</tspan><tspan dy="-2.6">​</tspan> / K<tspan dy="2.6" font-size="72%">i</tspan><tspan dy="-2.6">​</tspan> = 1'}</text>
 
         <!-- Column Top Shell -->
         <path d="M 28 106 Q 64 84 100 106 L 100 242 L 28 242 Z" fill="var(--vessel-fill)" stroke="var(--vessel-stroke)" stroke-width="2.2"/>
@@ -6876,7 +6991,7 @@ QUIZ_BANK.forEach(q => { QUIZ_MAP[q.id] = q; });
           <path d="M 262 72 L 336 72 L 336 76 Q 336 88 324 88 L 274 88 Q 262 88 262 76 Z" fill="var(--phase-liquid-soft)"/>
           ${!isBubble ? `<text x="299" y="66" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--phase-vapor)">平衡汽相</text>` : ''}
           <text x="299" y="83" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--phase-liquid)">${isBubble ? '全液相' : '回流液'}</text>
-          <text x="299" y="105" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ink-2)">回流罐 (p_D, T_D)</text>
+          <text x="299" y="105" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ink-2)">回流罐 (p<tspan dy="2.6" font-size="72%">D,</tspan><tspan dy="-2.6">​</tspan> T<tspan dy="2.6" font-size="72%">D</tspan><tspan dy="-2.6">​</tspan>)</text>
         </g>
 
         <!-- Reflux Return Line L -->
@@ -6892,19 +7007,19 @@ QUIZ_BANK.forEach(q => { QUIZ_MAP[q.id] = q; });
           <rect x="364" y="48" width="246" height="118" rx="8" fill="var(--surface)" stroke="${prodCol}" stroke-width="1.8"/>
           <text x="376" y="67" font-size="11.5" font-weight="800" fill="${prodCol}">塔顶产品 D (${isBubble ? '饱和液相' : '饱和气相'})</text>
           <text x="376" y="85" font-size="10.2" fill="var(--ink)">${knownText}</text>
-          <text x="376" y="101" font-size="10" fill="var(--ink-2)">已知 ${isBubble ? 'x_i' : 'y_i'}：${sol.norm.map(v => v.toFixed(2)).join(' / ')}</text>
+          <text x="376" y="101" font-size="10" fill="var(--ink-2)">已知 ${isBubble ? 'x<tspan dy="2.6" font-size="72%">i</tspan><tspan dy="-2.6">​</tspan>' : 'y<tspan dy="2.6" font-size="72%">i</tspan><tspan dy="-2.6">​</tspan>'}：${sol.norm.map(v => v.toFixed(2)).join(' / ')}</text>
           <line x1="374" y1="111" x2="600" y2="111" stroke="var(--border)"/>
           <text x="376" y="128" font-size="11" font-weight="800" fill="var(--accent-ink)">${mainResultText}</text>
           <text x="376" y="144" font-size="10" fill="var(--ink-2)">${subResultText}</text>
-          <text x="376" y="159" font-size="9.5" fill="var(--ink-muted)">${isBubble ? '平衡首气泡组成：y_i = K_i x_i' : '平衡首液滴组成：x_i = y_i / K_i'}</text>
+          <text x="376" y="159" font-size="9.5" fill="var(--ink-muted)">${isBubble ? '平衡首气泡组成：y<tspan dy="2.6" font-size="72%">i</tspan><tspan dy="-2.6">​</tspan> = K<tspan dy="2.6" font-size="72%">i</tspan><tspan dy="-2.6">​</tspan> x<tspan dy="2.6" font-size="72%">i</tspan><tspan dy="-2.6">​</tspan>' : '平衡首液滴组成：x<tspan dy="2.6" font-size="72%">i</tspan><tspan dy="-2.6">​</tspan> = y<tspan dy="2.6" font-size="72%">i</tspan><tspan dy="-2.6">​</tspan> / K<tspan dy="2.6" font-size="72%">i</tspan><tspan dy="-2.6">​</tspan>'}</text>
         </g>
 
         <!-- Bottom Quick Physical Memory Bar (3 crisp non-clipping lines) -->
         <rect x="116" y="178" width="494" height="68" rx="7" fill="var(--surface-subtle)" stroke="var(--border)"/>
         <text x="128" y="198" font-size="10.5" font-weight="800" fill="var(--accent-ink)">p-T-K 图定性速记：</text>
-        <text x="234" y="198" font-size="10.5" fill="var(--ink)">p 一定 T↑ → K_i↑；T 一定 p↑ → K_i↓；K = 1 为纯组分沸点。</text>
-        <text x="128" y="218" font-size="10.2" fill="var(--ink-2)">泡露点对比：同压下恒有 T_b &lt; T_d；全凝器出液相算泡点，分凝器出气相算露点。</text>
-        <text x="128" y="236" font-size="10" fill="var(--ink-muted)">压力效应：操作压力升高使各组分 K_i 减小，因此泡点温度与露点温度均随之升高。</text>
+        <text x="234" y="198" font-size="10.5" fill="var(--ink)">p 一定 T↑ → K<tspan dy="2.6" font-size="72%">i</tspan><tspan dy="-2.6">​</tspan>↑；T 一定 p↑ → K<tspan dy="2.6" font-size="72%">i</tspan><tspan dy="-2.6">​</tspan>↓；K = 1 为纯组分沸点。</text>
+        <text x="128" y="218" font-size="10.2" fill="var(--ink-2)">泡露点对比：同压下恒有 T<tspan dy="2.6" font-size="72%">b</tspan><tspan dy="-2.6">​</tspan> &lt; T<tspan dy="2.6" font-size="72%">d</tspan><tspan dy="-2.6">​</tspan>；全凝器出液相算泡点，分凝器出气相算露点。</text>
+        <text x="128" y="236" font-size="10" fill="var(--ink-muted)">压力效应：操作压力升高使各组分 K<tspan dy="2.6" font-size="72%">i</tspan><tspan dy="-2.6">​</tspan> 减小，因此泡点温度与露点温度均随之升高。</text>
       </svg>
     `;
   }
@@ -6992,7 +7107,7 @@ QUIZ_BANK.forEach(q => { QUIZ_MAP[q.id] = q; });
           <text x="${L - 6}" y="${(y0 + 3).toFixed(1)}" text-anchor="end" font-size="9.5" fill="var(--canvas-axis)">0</text>
           <text x="${L - 6}" y="${T + ph - 2}" text-anchor="end" font-size="9.5" fill="var(--canvas-axis)">−${maxAbs.toFixed(1)}</text>
           <text x="${L + pw / 2}" y="${H - 8}" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--ink-2)">试差温度 T (℃) · ${isBubble ? 'f(T) 单调增 (f>0降T)' : 'f(T) 单调减 (f>0升T)'}</text>
-          <text x="${L + 8}" y="${T + 14}" font-size="10" font-weight="800" fill="${isBubble ? 'var(--phase-vapor)' : 'var(--phase-liquid)'}">${isBubble ? 'f(T) = ΣK_i x_i − 1' : 'f(T) = Σy_i/K_i − 1'}</text>
+          <text x="${L + 8}" y="${T + 14}" font-size="10" font-weight="800" fill="${isBubble ? 'var(--phase-vapor)' : 'var(--phase-liquid)'}">${isBubble ? 'f(T) = ΣK<tspan dy="2.6" font-size="72%">i</tspan><tspan dy="-2.6">​</tspan> x<tspan dy="2.6" font-size="72%">i</tspan><tspan dy="-2.6">​</tspan> − 1' : 'f(T) = Σy_i/K_i − 1'}</text>
         </g>
       `;
     } else {
@@ -7067,7 +7182,7 @@ QUIZ_BANK.forEach(q => { QUIZ_MAP[q.id] = q; });
         <!-- Right Panel: K_i Distribution & alpha -->
         <g data-sym="Ki">
           <rect x="${bx - 6}" y="${T}" width="${bw + 12}" height="${ph}" rx="6" fill="var(--canvas-bg)" stroke="var(--canvas-frame)"/>
-          <text x="${bx}" y="${T + 14}" font-size="10.2" font-weight="800" fill="var(--accent-ink)">K_i 分布 (${isT && STATE.probeActive ? '试算T=' + STATE.probeT + '℃' : '收敛点'})</text>
+          <text x="${bx}" y="${T + 14}" font-size="10.2" font-weight="800" fill="var(--accent-ink)">K<tspan dy="2.6" font-size="72%">i</tspan><tspan dy="-2.6">​</tspan> 分布 (${isT && STATE.probeActive ? '试算T=' + STATE.probeT + '℃' : '收敛点'})</text>
           <line x1="${xOne.toFixed(1)}" y1="${T + 22}" x2="${xOne.toFixed(1)}" y2="${T + ph - 26}" stroke="var(--canvas-axis)" stroke-width="1.3" stroke-dasharray="3 3"/>
           <text x="${xOne.toFixed(1)}" y="${T + ph - 14}" text-anchor="middle" font-size="9.2" font-weight="700" fill="var(--canvas-axis)">K = 1</text>
           ${barsSvg}
@@ -7259,7 +7374,7 @@ QUIZ_BANK.forEach(q => { QUIZ_MAP[q.id] = q; });
 
     const attr = nd => isQuiz && nd.quizBlank
       ? `data-fc-slot="${nd.id}" style="cursor:pointer"`
-      : `data-fc-step="${nd.step}" style="cursor:pointer;opacity:${nodeStyle(nd).opacity ?? 1}"`;
+      : `data-fc-step="${nd.step}" style="cursor:pointer;opacity:${(nodeStyle(nd).opacity != null ? nodeStyle(nd).opacity : 1)}"`;
 
     return `
       <svg viewBox="0 0 700 540" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${_esc(fc.title)}" style="width:100%;height:auto;display:block">
@@ -7284,7 +7399,7 @@ QUIZ_BANK.forEach(q => { QUIZ_MAP[q.id] = q; });
         <line x1="396" y1="368" x2="440" y2="368" stroke="var(--phase-op)" stroke-width="2.2" marker-end="url(#fcArrLoop)"/>
         <text x="418" y="357" text-anchor="middle" font-size="11" font-weight="800" fill="var(--phase-op)">否 (N)</text>
         <path d="M 567 330 L 567 190 L 392 190" fill="none" stroke="var(--phase-op)" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#fcArrLoop)"/>
-        <text x="576" y="262" font-size="10.5" font-weight="800" fill="var(--phase-op)">返回重查 K_i</text>
+        <text x="576" y="262" font-size="10.5" font-weight="800" fill="var(--phase-op)">返回重查 K<tspan dy="2.6" font-size="72%">i</tspan><tspan dy="-2.6">​</tspan></text>
 
         <!-- Node 1: Start Rounded Rect -->
         <g ${attr(n1)}>
@@ -8140,7 +8255,7 @@ QUIZ_BANK.forEach(q => { QUIZ_MAP[q.id] = q; });
         <!-- Bottom Balance & Legend Footer (Cleanly below all boxes) -->
         <rect x="10" y="${svgH - 34}" width="560" height="26" rx="6" fill="var(--surface-subtle)" stroke="var(--border)"/>
         <text x="20" y="${svgH - 17}" font-size="10" font-weight="700" fill="var(--ink-2)">总物料衡算：F (${_fmt(sol.F, 1)}) = V (${_fmt(sol.V, 2)}) + L (${_fmt(sol.L, 2)}) kmol</text>
-        <text x="560" y="${svgH - 17}" text-anchor="end" font-size="9.6" fill="var(--ink-muted)">金竖线=z_i · 橙条=y_i · 蓝条=x_i</text>
+        <text x="560" y="${svgH - 17}" text-anchor="end" font-size="9.6" fill="var(--ink-muted)">金竖线=z<tspan dy="2.6" font-size="72%">i</tspan><tspan dy="-2.6">​</tspan> · 橙条=y<tspan dy="2.6" font-size="72%">i</tspan><tspan dy="-2.6">​</tspan> · 蓝条=x<tspan dy="2.6" font-size="72%">i</tspan><tspan dy="-2.6">​</tspan></text>
       </svg>
     `;
   }
@@ -8961,7 +9076,7 @@ QUIZ_BANK.forEach(q => { QUIZ_MAP[q.id] = q; });
       if (isFeed) {
         feedPillSvg = `<g data-sym="NR_NS">
           <rect x="${colX + 4}" y="${(ty - 10).toFixed(1)}" width="${colW - 8}" height="20" rx="4" fill="var(--canvas-bg)" stroke="var(--phase-op)" stroke-width="1.3"/>
-          <text x="${colX + colW / 2}" y="${(ty + 4).toFixed(1)}" text-anchor="middle" font-size="9.8" font-weight="800" fill="var(--phase-op)">进料板 N_F ≈ ${r.NF || '?'}</text>
+          <text x="${colX + colW / 2}" y="${(ty + 4).toFixed(1)}" text-anchor="middle" font-size="9.8" font-weight="800" fill="var(--phase-op)">进料板 N<tspan dy="2.6" font-size="72%">F</tspan><tspan dy="-2.6">​</tspan> ≈ ${r.NF || '?'}</text>
         </g>`;
       }
     }
@@ -9033,8 +9148,8 @@ QUIZ_BANK.forEach(q => { QUIZ_MAP[q.id] = q; });
       <g data-sym="NR_NS">
         <rect x="${colX}" y="${colTop}" width="${colW}" height="${(feedY - colTop).toFixed(1)}" fill="var(--phase-vapor-soft)" opacity="0.55"/>
         <rect x="${colX}" y="${feedY.toFixed(1)}" width="${colW}" height="${(colBot - feedY).toFixed(1)}" fill="var(--phase-liquid-soft)" opacity="0.55"/>
-        <text x="${colX + colW / 2}" y="${colTop + 14}" text-anchor="middle" font-size="9.5" font-weight="800" fill="var(--phase-vapor)">精馏段 N_R ≈ ${NR}</text>
-        <text x="${colX + colW / 2}" y="${colBot - 6}" text-anchor="middle" font-size="9.5" font-weight="800" fill="var(--phase-liquid)">提馏段 N_S ≈ ${NS}</text>
+        <text x="${colX + colW / 2}" y="${colTop + 14}" text-anchor="middle" font-size="9.5" font-weight="800" fill="var(--phase-vapor)">精馏段 N<tspan dy="2.6" font-size="72%">R</tspan><tspan dy="-2.6">​</tspan> ≈ ${NR}</text>
+        <text x="${colX + colW / 2}" y="${colBot - 6}" text-anchor="middle" font-size="9.5" font-weight="800" fill="var(--phase-liquid)">提馏段 N<tspan dy="2.6" font-size="72%">S</tspan><tspan dy="-2.6">​</tspan> ≈ ${NS}</text>
       </g>
 
       <!-- Column shell -->
@@ -9092,7 +9207,7 @@ QUIZ_BANK.forEach(q => { QUIZ_MAP[q.id] = q; });
       <!-- N badge cleanly below reboiler return pipe -->
       <g data-sym="N">
         <rect x="${colX - 24}" y="398" width="${colW + 64}" height="24" rx="6" fill="var(--accent-soft)" stroke="var(--accent)"/>
-        <text x="${colX + colW / 2 + 8}" y="414" text-anchor="middle" font-size="10.2" font-weight="800" fill="var(--accent-ink)">⌈N⌉ = ${r.Nceil || '-'} 块 (N_min=${_fmt(r.Nmin, 2)})</text>
+        <text x="${colX + colW / 2 + 8}" y="414" text-anchor="middle" font-size="10.2" font-weight="800" fill="var(--accent-ink)">⌈N⌉ = ${r.Nceil || '-'} 块 (N<tspan dy="2.6" font-size="72%">min</tspan><tspan dy="-2.6">​</tspan>=${_fmt(r.Nmin, 2)})</text>
       </g>
 
       <!-- Top & Bottom Distribution Bar Panels -->
@@ -9204,7 +9319,7 @@ QUIZ_BANK.forEach(q => { QUIZ_MAP[q.id] = q; });
       <text x="${L - 6}" y="${(py(0) + 4).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--canvas-axis)">0</text>
       <text x="${L - 6}" y="${T + 10}" text-anchor="end" font-size="10" fill="var(--canvas-axis)">+4</text>
       <text x="${L - 6}" y="${T + ph}" text-anchor="end" font-size="10" fill="var(--canvas-axis)">−4</text>
-      <text x="${L + pw / 2}" y="${H - 8}" text-anchor="middle" font-size="10.8" font-weight="700" fill="var(--ink-2)">Underwood 根 θ（虚线为极点 α_i；分配组分 ${r.distIdx.length} 个 → ${r.roots.length} 个根）</text>
+      <text x="${L + pw / 2}" y="${H - 8}" text-anchor="middle" font-size="10.8" font-weight="700" fill="var(--ink-2)">Underwood 根 θ（虚线为极点 α<tspan dy="2.6" font-size="72%">i</tspan><tspan dy="-2.6">​</tspan>；分配组分 ${r.distIdx.length} 个 → ${r.roots.length} 个根）</text>
     </svg>`;
   }
 
@@ -9267,7 +9382,7 @@ QUIZ_BANK.forEach(q => { QUIZ_MAP[q.id] = q; });
         <polyline points="${pts.join(' ')}" fill="none" stroke="var(--accent)" stroke-width="2.4"/>
       </g>
       ${opSvg}
-      <text x="${L + pw / 2}" y="${H - 6}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink-2)">X = (R − R_m) / (R + 1)　｜　纵轴 Y = (N − N_min) / (N + 1)</text>
+      <text x="${L + pw / 2}" y="${H - 6}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink-2)">X = (R − R<tspan dy="2.6" font-size="72%">m</tspan><tspan dy="-2.6">​</tspan>) / (R + 1)　｜　纵轴 Y = (N − N<tspan dy="2.6" font-size="72%">min</tspan><tspan dy="-2.6">​</tspan>) / (N + 1)</text>
     </svg>`;
   }
 
@@ -10069,7 +10184,7 @@ QUIZ_BANK.forEach(q => { QUIZ_MAP[q.id] = q; });
       <!-- Status Bar -->
       <rect x="8" y="6" width="532" height="28" rx="6" fill="${warnOver ? 'var(--phase-warn-soft)' : 'var(--surface-subtle)'}" stroke="${warnOver ? 'var(--phase-warn)' : 'var(--border)'}"/>
       <text x="18" y="24" font-size="10.8" font-weight="800" fill="${warnOver ? 'var(--phase-warn)' : 'var(--ink)'}">
-        ${warnOver ? `⚠ 回流比 R=${_fmt(ext.R, 1)} > 最优上限 ${_fmt(res.peakR, 2)}：溶剂已被稀释 (x_S=${_fmt(res.xS_rect, 2)})，分离恶化！` : `正常萃取工况：x_S = ${_fmt(res.xS_rect, 2)}，α_AB,S = ${_fmt(res.alphaEff, 2)}，塔顶 x_A,D = ${(res.xAD * 100).toFixed(1)}%`}
+        ${warnOver ? `⚠ 回流比 R=${_fmt(ext.R, 1)} > 最优上限 ${_fmt(res.peakR, 2)}：溶剂已被稀释 (x<tspan dy="2.6" font-size="72%">S</tspan><tspan dy="-2.6">​</tspan>=${_fmt(res.xS_rect, 2)})，分离恶化！` : `正常萃取工况：x<tspan dy="2.6" font-size="72%">S</tspan><tspan dy="-2.6">​</tspan> = ${_fmt(res.xS_rect, 2)}，α<tspan dy="2.6" font-size="72%">AB,S</tspan><tspan dy="-2.6">​</tspan> = ${_fmt(res.alphaEff, 2)}，塔顶 x<tspan dy="2.6" font-size="72%">A,D</tspan><tspan dy="-2.6">​</tspan> = ${(res.xAD * 100).toFixed(1)}%`}
       </text>
 
       <!-- Tower 1: Extractive Distillation Column -->
@@ -10087,15 +10202,15 @@ QUIZ_BANK.forEach(q => { QUIZ_MAP[q.id] = q; });
       <text x="${t1X + t1W / 2}" y="${tTop + 22}" text-anchor="middle" font-size="9.5" font-weight="800" fill="var(--phase-op)">溶剂回收段</text>
       <text x="${t1X + t1W / 2}" y="${tTop + 36}" text-anchor="middle" font-size="8.8" fill="var(--ink-2)">防 S 随 A 蒸出</text>
       <text x="${t1X + t1W / 2}" y="${nsY + 40}" text-anchor="middle" font-size="10.5" font-weight="800" fill="var(--ink)">1 萃取精馏塔</text>
-      <text x="${t1X + t1W / 2}" y="${nsY + 56}" text-anchor="middle" font-size="9.8" font-weight="800" fill="var(--phase-liquid)">x_S = ${_fmt(res.xS_rect, 2)}</text>
-      <text x="${t1X + t1W / 2}" y="${nfY + 46}" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--ink-2)">α_AB,S = ${_fmt(res.alphaEff, 2)}</text>
+      <text x="${t1X + t1W / 2}" y="${nsY + 56}" text-anchor="middle" font-size="9.8" font-weight="800" fill="var(--phase-liquid)">x<tspan dy="2.6" font-size="72%">S</tspan><tspan dy="-2.6">​</tspan> = ${_fmt(res.xS_rect, 2)}</text>
+      <text x="${t1X + t1W / 2}" y="${nfY + 46}" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--ink-2)">α<tspan dy="2.6" font-size="72%">AB,S</tspan><tspan dy="-2.6">​</tspan> = ${_fmt(res.alphaEff, 2)}</text>
 
       <!-- High-stage Solvent S Feed -->
       <g data-sym="S_F">
         <path d="M 48 368 L 48 ${nsY} L ${t1X - 2} ${nsY}" fill="none" stroke="var(--phase-liquid)" stroke-width="2.6" class="flow-up" marker-end="url(#spArrL)"/>
         <rect x="8" y="${nsY - 36}" width="92" height="30" rx="5" fill="var(--surface)" stroke="var(--phase-liquid)" stroke-width="1.3"/>
         <text x="54" y="${nsY - 23}" text-anchor="middle" font-size="9.5" font-weight="800" fill="var(--phase-liquid)">上部进 ${_esc(sys.solv)}</text>
-        <text x="54" y="${nsY - 11}" text-anchor="middle" font-size="9" fill="var(--ink-2)">S/F = ${_fmt(ext.SF, 1)} (N_S=6)</text>
+        <text x="54" y="${nsY - 11}" text-anchor="middle" font-size="9" fill="var(--ink-2)">S/F = ${_fmt(ext.SF, 1)} (N<tspan dy="2.6" font-size="72%">S</tspan><tspan dy="-2.6">​</tspan>=6)</text>
         <!-- Make-up S -->
         <line x1="12" y1="186" x2="46" y2="186" stroke="var(--phase-warn)" stroke-width="2" marker-end="url(#spArrV)"/>
         <text x="12" y="179" font-size="9" font-weight="700" fill="var(--phase-warn)">补充 S</text>
@@ -10106,7 +10221,7 @@ QUIZ_BANK.forEach(q => { QUIZ_MAP[q.id] = q; });
         <line x1="68" y1="${nfY}" x2="${t1X - 2}" y2="${nfY}" stroke="var(--phase-op)" stroke-width="2.6" class="flow-right" marker-end="url(#spArrO)"/>
         <rect x="8" y="${nfY - 18}" width="62" height="36" rx="5" fill="var(--surface)" stroke="var(--phase-op)" stroke-width="1.3"/>
         <text x="39" y="${nfY - 3}" text-anchor="middle" font-size="9.8" font-weight="800" fill="var(--phase-op)">A + B</text>
-        <text x="39" y="${nfY + 11}" text-anchor="middle" font-size="8.8" fill="var(--ink-2)">中部 N_F=18</text>
+        <text x="39" y="${nfY + 11}" text-anchor="middle" font-size="8.8" fill="var(--ink-2)">中部 N<tspan dy="2.6" font-size="72%">F</tspan><tspan dy="-2.6">​</tspan>=18</text>
       </g>
 
       <!-- Tower 1 Condenser & Reflux R & Overhead Product A -->
@@ -10187,16 +10302,16 @@ QUIZ_BANK.forEach(q => { QUIZ_MAP[q.id] = q; });
 
     return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="萃取精馏塔内溶剂浓度分布与回流比反直觉曲线">
       <!-- Top Plot: x_S along column stages -->
-      <text x="${tL}" y="16" font-size="11" font-weight="800" fill="var(--ink)">① 塔内液相溶剂浓度 x_S 剖面（对比低 R 虚线 vs 当前 R=${_fmt(ext.R, 1)} 实线）</text>
+      <text x="${tL}" y="16" font-size="11" font-weight="800" fill="var(--ink)">① 塔内液相溶剂浓度 x<tspan dy="2.6" font-size="72%">S</tspan><tspan dy="-2.6">​</tspan> 剖面（对比低 R 虚线 vs 当前 R=${_fmt(ext.R, 1)} 实线）</text>
       <rect x="${tL}" y="${tT}" width="${tW}" height="${tH}" fill="var(--canvas-bg)" stroke="var(--canvas-frame)"/>
       <!-- 0.50 reference line -->
       <line x1="${tL}" y1="${ty(0.5).toFixed(1)}" x2="${tL + tW}" y2="${ty(0.5).toFixed(1)}" stroke="var(--phase-warn)" stroke-width="1" stroke-dasharray="4 3" opacity="0.7"/>
-      <text x="${tL + tW - 4}" y="${(ty(0.5) - 4).toFixed(1)}" text-anchor="end" font-size="9" fill="var(--phase-warn)">x_S = 0.50 警戒线</text>
+      <text x="${tL + tW - 4}" y="${(ty(0.5) - 4).toFixed(1)}" text-anchor="end" font-size="9" fill="var(--phase-warn)">x<tspan dy="2.6" font-size="72%">S</tspan><tspan dy="-2.6">​</tspan> = 0.50 警戒线</text>
       <!-- N_S and N_F vertical markers -->
       <line x1="${tx(6).toFixed(1)}" y1="${tT}" x2="${tx(6).toFixed(1)}" y2="${tT + tH}" stroke="var(--phase-liquid)" stroke-width="1.2" stroke-dasharray="4 3"/>
-      <text x="${tx(6).toFixed(1)}" y="${tT + 12}" text-anchor="middle" font-size="9" font-weight="700" fill="var(--phase-liquid)">溶剂进 N_S=6</text>
+      <text x="${tx(6).toFixed(1)}" y="${tT + 12}" text-anchor="middle" font-size="9" font-weight="700" fill="var(--phase-liquid)">溶剂进 N<tspan dy="2.6" font-size="72%">S</tspan><tspan dy="-2.6">​</tspan>=6</text>
       <line x1="${tx(18).toFixed(1)}" y1="${tT}" x2="${tx(18).toFixed(1)}" y2="${tT + tH}" stroke="var(--phase-op)" stroke-width="1.2" stroke-dasharray="4 3"/>
-      <text x="${tx(18).toFixed(1)}" y="${tT + 12}" text-anchor="middle" font-size="9" font-weight="700" fill="var(--phase-op)">主进料 N_F=18</text>
+      <text x="${tx(18).toFixed(1)}" y="${tT + 12}" text-anchor="middle" font-size="9" font-weight="700" fill="var(--phase-op)">主进料 N<tspan dy="2.6" font-size="72%">F</tspan><tspan dy="-2.6">​</tspan>=18</text>
       <g data-sym="xS">
         <polyline points="${basePts}" fill="none" stroke="var(--ink-muted)" stroke-width="1.4" stroke-dasharray="4 4" opacity="0.65"/>
         <polyline points="${profPts}" fill="none" stroke="var(--phase-liquid)" stroke-width="2.5"/>
@@ -10207,12 +10322,12 @@ QUIZ_BANK.forEach(q => { QUIZ_MAP[q.id] = q; });
       <text x="${tL + tW / 2}" y="${tT + tH + 16}" text-anchor="middle" font-size="9.8" fill="var(--ink-muted)">理论板号（塔顶 1 → 塔釜 30）</text>
 
       <!-- Bottom Plot: R vs Purity & alpha_{AB,S} -->
-      <text x="${bL}" y="204" font-size="11" font-weight="800" fill="var(--ink)">② 回流比 R 对 α_AB,S 与塔顶纯度 x_A,D 的影响（课件 P32 原理图）</text>
+      <text x="${bL}" y="204" font-size="11" font-weight="800" fill="var(--ink)">② 回流比 R 对 α<tspan dy="2.6" font-size="72%">AB,S</tspan><tspan dy="-2.6">​</tspan> 与塔顶纯度 x<tspan dy="2.6" font-size="72%">A,D</tspan><tspan dy="-2.6">​</tspan> 的影响（课件 P32 原理图）</text>
       <rect x="${bL}" y="${bT}" width="${bW}" height="${bH}" fill="var(--canvas-bg)" stroke="var(--canvas-frame)"/>
       <!-- Deterioration zone right of R_opt -->
       <rect x="${optX.toFixed(1)}" y="${bT}" width="${Math.max(0, bL + bW - optX).toFixed(1)}" height="${bH}" fill="var(--phase-warn-soft)" opacity="0.55"/>
       <line x1="${optX.toFixed(1)}" y1="${bT}" x2="${optX.toFixed(1)}" y2="${bT + bH}" stroke="var(--phase-warn)" stroke-width="1.4" stroke-dasharray="5 3"/>
-      <text x="${optLblX.toFixed(1)}" y="${bT + 14}" text-anchor="start" font-size="9.5" font-weight="800" fill="var(--phase-warn)" style="paint-order:stroke;stroke:var(--canvas-bg);stroke-width:3.5px;stroke-linejoin:round">最优上限 R_opt ≈ ${_fmt(res.peakR, 2)}</text>
+      <text x="${optLblX.toFixed(1)}" y="${bT + 14}" text-anchor="start" font-size="9.5" font-weight="800" fill="var(--phase-warn)" style="paint-order:stroke;stroke:var(--canvas-bg);stroke-width:3.5px;stroke-linejoin:round">最优上限 R<tspan dy="2.6" font-size="72%">opt</tspan><tspan dy="-2.6">​</tspan> ≈ ${_fmt(res.peakR, 2)}</text>
 
       <!-- Curves -->
       <g data-sym="alpha_S">
@@ -10226,15 +10341,15 @@ QUIZ_BANK.forEach(q => { QUIZ_MAP[q.id] = q; });
       </g>
 
       <!-- Legend & Axes -->
-      <text x="${bL + 8}" y="${bT + bH - 8}" font-size="9.5" font-weight="700" fill="var(--phase-vapor)">━ 塔顶纯度 x_A,D (${(res.xAD * 100).toFixed(1)}%)</text>
-      <text x="${bL + bW - 6}" y="${bT + bH - 8}" text-anchor="end" font-size="9.5" font-weight="700" fill="var(--phase-eq)">- - 相对挥发度 α_AB,S (${_fmt(res.alphaEff, 2)})</text>
+      <text x="${bL + 8}" y="${bT + bH - 8}" font-size="9.5" font-weight="700" fill="var(--phase-vapor)">━ 塔顶纯度 x<tspan dy="2.6" font-size="72%">A,D</tspan><tspan dy="-2.6">​</tspan> (${(res.xAD * 100).toFixed(1)}%)</text>
+      <text x="${bL + bW - 6}" y="${bT + bH - 8}" text-anchor="end" font-size="9.5" font-weight="700" fill="var(--phase-eq)">- - 相对挥发度 α<tspan dy="2.6" font-size="72%">AB,S</tspan><tspan dy="-2.6">​</tspan> (${_fmt(res.alphaEff, 2)})</text>
 
       <text x="${bL - 6}" y="${bT + 10}" text-anchor="end" font-size="9.5" fill="var(--phase-vapor)">100%</text>
       <text x="${bL - 6}" y="${bT + bH}" text-anchor="end" font-size="9.5" fill="var(--phase-vapor)">72%</text>
       <text x="${bL + bW + 6}" y="${bT + 10}" font-size="9.5" fill="var(--phase-eq)">1.75</text>
       <text x="${bL + bW + 6}" y="${bT + bH}" font-size="9.5" fill="var(--phase-eq)">1.00</text>
       ${[1.5, 2.5, 3.5, 4.5, 5.5, 6.5].map(rv => `<text x="${bx(rv).toFixed(1)}" y="${bT + bH + 15}" text-anchor="middle" font-size="9.5" fill="var(--canvas-axis)">${rv.toFixed(1)}</text>`).join('')}
-      <text x="${bL + bW / 2}" y="${H - 12}" text-anchor="middle" font-size="10.2" font-weight="700" fill="var(--ink-2)">操作回流比 R（超过 R_opt 后：R↑ → L↑ → x_S↓ → α_AB,S↓ → 纯度反降）</text>
+      <text x="${bL + bW / 2}" y="${H - 12}" text-anchor="middle" font-size="10.2" font-weight="700" fill="var(--ink-2)">操作回流比 R（超过 R<tspan dy="2.6" font-size="72%">opt</tspan><tspan dy="-2.6">​</tspan> 后：R↑ → L↑ → x<tspan dy="2.6" font-size="72%">S</tspan><tspan dy="-2.6">​</tspan>↓ → α<tspan dy="2.6" font-size="72%">AB,S</tspan><tspan dy="-2.6">​</tspan>↓ → 纯度反降）</text>
     </svg>`;
   }
 
@@ -11058,11 +11173,11 @@ QUIZ_BANK.forEach(q => { QUIZ_MAP[q.id] = q; });
       <g data-sym="x_az">
         <circle cx="${px(sys.xAzHigh).toFixed(1)}" cy="${py(sys.tAzHigh).toFixed(1)}" r="5" fill="var(--phase-vapor)" stroke="var(--canvas-bg)" stroke-width="1.6"/>
         <line x1="${px(sys.xAzHigh).toFixed(1)}" y1="${py(sys.tAzHigh).toFixed(1)}" x2="${px(sys.xAzHigh).toFixed(1)}" y2="${T + ph}" stroke="var(--phase-vapor)" stroke-width="1.2" stroke-dasharray="3 3"/>
-        <text x="${px(sys.xAzHigh).toFixed(1)}" y="${(py(sys.tAzHigh) - 9).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="800" fill="var(--phase-vapor)">x_az(高压)=${sys.xAzHigh}</text>
+        <text x="${px(sys.xAzHigh).toFixed(1)}" y="${(py(sys.tAzHigh) - 9).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="800" fill="var(--phase-vapor)">x<tspan dy="2.6" font-size="72%">az</tspan><tspan dy="-2.6">​</tspan>(高压)=${sys.xAzHigh}</text>
 
         <circle cx="${px(sys.xAzLow).toFixed(1)}" cy="${py(sys.tAzLow).toFixed(1)}" r="5" fill="var(--phase-liquid)" stroke="var(--canvas-bg)" stroke-width="1.6"/>
         <line x1="${px(sys.xAzLow).toFixed(1)}" y1="${py(sys.tAzLow).toFixed(1)}" x2="${px(sys.xAzLow).toFixed(1)}" y2="${T + ph}" stroke="var(--phase-liquid)" stroke-width="1.2" stroke-dasharray="3 3"/>
-        <text x="${px(sys.xAzLow).toFixed(1)}" y="${(py(sys.tAzLow) + 15).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="800" fill="var(--phase-liquid)">x_az(低压)=${sys.xAzLow}</text>
+        <text x="${px(sys.xAzLow).toFixed(1)}" y="${(py(sys.tAzLow) + 15).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="800" fill="var(--phase-liquid)">x<tspan dy="2.6" font-size="72%">az</tspan><tspan dy="-2.6">​</tspan>(低压)=${sys.xAzLow}</text>
       </g>
 
       <!-- Feed Composition Marker x_F -->
@@ -11070,7 +11185,7 @@ QUIZ_BANK.forEach(q => { QUIZ_MAP[q.id] = q; });
         <line x1="${px(xf).toFixed(1)}" y1="${T + 20}" x2="${px(xf).toFixed(1)}" y2="${T + ph}" stroke="var(--phase-op)" stroke-width="2.4"/>
         <polygon points="${px(xf).toFixed(1)},${T + ph - 10} ${(px(xf) - 6).toFixed(1)},${T + ph} ${(px(xf) + 6).toFixed(1)},${T + ph}" fill="var(--phase-op)"/>
         <rect x="${_clamp(px(xf) - 42, L + 2, W - Rt - 86).toFixed(1)}" y="${T + 22}" width="84" height="22" rx="5" fill="var(--surface)" stroke="var(--phase-op)" stroke-width="1.4"/>
-        <text x="${(_clamp(px(xf) - 42, L + 2, W - Rt - 86) + 42).toFixed(1)}" y="${T + 37}" text-anchor="middle" font-size="10.2" font-weight="800" fill="var(--phase-op)">x_F = ${_fmt(xf, 2)}</text>
+        <text x="${(_clamp(px(xf) - 42, L + 2, W - Rt - 86) + 42).toFixed(1)}" y="${T + 37}" text-anchor="middle" font-size="10.2" font-weight="800" fill="var(--phase-op)">x<tspan dy="2.6" font-size="72%">F</tspan><tspan dy="-2.6">​</tspan> = ${_fmt(xf, 2)}</text>
       </g>
 
       <!-- Axis labels -->
@@ -11100,14 +11215,14 @@ QUIZ_BANK.forEach(q => { QUIZ_MAP[q.id] = q; });
       </defs>
 
       <rect x="8" y="6" width="484" height="28" rx="6" fill="var(--surface-subtle)" stroke="var(--border)"/>
-      <text x="18" y="24" font-size="10.8" font-weight="800" fill="var(--ink)">双塔跨边界联动流程 · 当前 x_F = ${_fmt(xf, 2)} → ${_esc(verd.feed === 'high' ? '高压塔进料' : (verd.feed === 'low' ? '低压塔进料' : '双塔皆可'))}</text>
+      <text x="18" y="24" font-size="10.8" font-weight="800" fill="var(--ink)">双塔跨边界联动流程 · 当前 x<tspan dy="2.6" font-size="72%">F</tspan><tspan dy="-2.6">​</tspan> = ${_fmt(xf, 2)} → ${_esc(verd.feed === 'high' ? '高压塔进料' : (verd.feed === 'low' ? '低压塔进料' : '双塔皆可'))}</text>
 
       <!-- High-Pressure Column (Tower 1) -->
       <g data-sym="P1_P2">
         <rect x="108" y="88" width="76" height="190" rx="14" fill="${hlHigh ? 'var(--phase-vapor-soft)' : 'var(--vessel-fill)'}" stroke="${hlHigh ? 'var(--phase-vapor)' : 'var(--vessel-stroke)'}" stroke-width="${hlHigh ? 2.8 : 2}"/>
         <text x="146" y="168" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--ink)">高压塔</text>
         <text x="146" y="186" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--phase-vapor)">${_esc(sys.pHighLabel.split(' ')[1])}</text>
-        <text x="146" y="204" text-anchor="middle" font-size="9" fill="var(--ink-2)">x_az ≈ ${sys.xAzHigh}</text>
+        <text x="146" y="204" text-anchor="middle" font-size="9" fill="var(--ink-2)">x<tspan dy="2.6" font-size="72%">az</tspan><tspan dy="-2.6">​</tspan> ≈ ${sys.xAzHigh}</text>
       </g>
 
       <!-- Low-Pressure Column (Tower 2) -->
@@ -11115,7 +11230,7 @@ QUIZ_BANK.forEach(q => { QUIZ_MAP[q.id] = q; });
         <rect x="318" y="88" width="76" height="190" rx="14" fill="${hlLow ? 'var(--phase-liquid-soft)' : 'var(--vessel-fill)'}" stroke="${hlLow ? 'var(--phase-liquid)' : 'var(--vessel-stroke)'}" stroke-width="${hlLow ? 2.8 : 2}"/>
         <text x="356" y="168" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--ink)">低压塔</text>
         <text x="356" y="186" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--phase-liquid)">${_esc(sys.pLowLabel.split(' ')[1])}</text>
-        <text x="356" y="204" text-anchor="middle" font-size="9" fill="var(--ink-2)">x_az ≈ ${sys.xAzLow}</text>
+        <text x="356" y="204" text-anchor="middle" font-size="9" fill="var(--ink-2)">x<tspan dy="2.6" font-size="72%">az</tspan><tspan dy="-2.6">​</tspan> ≈ ${sys.xAzLow}</text>
       </g>
 
       <!-- D1 Overhead High-P -> Low-P -->
@@ -11241,7 +11356,7 @@ QUIZ_BANK.forEach(q => { QUIZ_MAP[q.id] = q; });
         <line x1="${px(xf).toFixed(1)}" y1="${T + 14}" x2="${px(xf).toFixed(1)}" y2="${T + ph}" stroke="var(--ink)" stroke-width="2.2" stroke-dasharray="6 3"/>
         <polygon points="${px(xf).toFixed(1)},${T + ph - 10} ${(px(xf) - 6).toFixed(1)},${T + ph} ${(px(xf) + 6).toFixed(1)},${T + ph}" fill="var(--ink)"/>
         <rect x="${_clamp(px(xf) - 42, L + 2, W - Rt - 86).toFixed(1)}" y="${T + 4}" width="84" height="22" rx="5" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.4"/>
-        <text x="${(_clamp(px(xf) - 42, L + 2, W - Rt - 86) + 42).toFixed(1)}" y="${T + 19}" text-anchor="middle" font-size="10.2" font-weight="800" fill="var(--ink)">x_F = ${_fmt(xf, 3)}</text>
+        <text x="${(_clamp(px(xf) - 42, L + 2, W - Rt - 86) + 42).toFixed(1)}" y="${T + 19}" text-anchor="middle" font-size="10.2" font-weight="800" fill="var(--ink)">x<tspan dy="2.6" font-size="72%">F</tspan><tspan dy="-2.6">​</tspan> = ${_fmt(xf, 3)}</text>
       </g>
 
       <!-- Axis labels -->
@@ -11249,7 +11364,7 @@ QUIZ_BANK.forEach(q => { QUIZ_MAP[q.id] = q; });
       <text x="${L - 6}" y="${(py(sys.tAz) + 4).toFixed(1)}" text-anchor="end" font-size="9.5" font-weight="700" fill="var(--phase-warn)">${sys.tAz}℃</text>
       <text x="${L - 6}" y="${T + ph}" text-anchor="end" font-size="9.5" fill="var(--canvas-axis)">${sys.tMin}℃</text>
       <text x="${L}" y="${H - 6}" font-size="9.8" font-weight="700" fill="var(--ink-2)">0 (纯${_esc(sys.orgName)})</text>
-      <text x="${L + pw / 2}" y="${H - 6}" text-anchor="middle" font-size="10.5" font-weight="800" fill="var(--ink)">水的摩尔分率 x_H2O (1 atm)</text>
+      <text x="${L + pw / 2}" y="${H - 6}" text-anchor="middle" font-size="10.5" font-weight="800" fill="var(--ink)">水的摩尔分率 x<tspan dy="2.6" font-size="72%">H2O</tspan><tspan dy="-2.6">​</tspan> (1 atm)</text>
       <text x="${L + pw}" y="${H - 6}" text-anchor="end" font-size="9.8" font-weight="700" fill="var(--ink-2)">1 (纯水)</text>
     </svg>`;
   }
@@ -13283,7 +13398,7 @@ function renderChapterSidebarHTML(ch, pitfalls) {
         <div class="aside-thumbs">
           ${slides.map(([sid, pg]) => `
             <button type="button" class="aside-thumb" data-open-src="${esc(sid)}:${pg}" title="${esc(slideShort(sid, pg))} ${esc(slideTitle(sid, pg))}">
-              <img loading="lazy" src="${esc(slidePath(sid, pg))}" alt="${esc(slideShort(sid, pg))}">
+              <img decoding="async" src="${esc(slidePath(sid, pg))}" alt="${esc(slideShort(sid, pg))}">
               <span>P${pg}</span>
             </button>
           `).join('')}
@@ -14942,5 +15057,51 @@ else bootApp();
 
 
 </script>
+
+<nav class="mob-bnav" id="mobBnav" aria-label="手机底部快捷导航">
+  <a href="#home" data-mb="#home"><span class="mi">🏠</span><span>总控台</span></a>
+  <a href="#ch/equil" data-mb="#ch/equil"><span class="mi">🌡️</span><span>泡露点</span></a>
+  <a href="#fug" data-mb="#fug"><span class="mi">🧮</span><span>FUG</span></a>
+  <a href="#quiz" data-mb="#quiz"><span class="mi">📝</span><span>真题卷</span></a>
+  <button type="button" id="mbDrawerBtn"><span class="mi">📖</span><span>原图</span></button>
+</nav>
+<script id="v8-fenli-enhancer">
+(function () {
+  var sw = document.getElementById('suiteWrap');
+  var sb = document.getElementById('suiteBtn');
+  if (sw && sb) {
+    sb.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var open = sw.classList.toggle('open');
+      sb.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    document.addEventListener('click', function (e) {
+      if (!sw.contains(e.target)) { sw.classList.remove('open'); sb.setAttribute('aria-expanded', 'false'); }
+    });
+    window.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { sw.classList.remove('open'); sb.setAttribute('aria-expanded', 'false'); }
+    });
+  }
+  var mbDraw = document.getElementById('mbDrawerBtn');
+  if (mbDraw) {
+    mbDraw.addEventListener('click', function () {
+      var db = document.getElementById('btnQuickDrawer');
+      if (db) db.click();
+    });
+  }
+  function syncMobNav() {
+    var h = location.hash || '#home';
+    var links = document.querySelectorAll('#mobBnav a[data-mb]');
+    for (var i = 0; i < links.length; i++) {
+      var target = links[i].getAttribute('data-mb');
+      var active = (h === target) || (target === '#home' && (h === '' || h === '#'));
+      links[i].classList.toggle('on', active);
+    }
+  }
+  window.addEventListener('hashchange', syncMobNav);
+  syncMobNav();
+})();
+</script>
+
 </body>
 </html>
