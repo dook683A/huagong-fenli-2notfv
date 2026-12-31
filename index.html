@@ -1335,6 +1335,26 @@ svg .cv-box { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; 
 }
 </style>
 
+
+<style id="v9-fenli-klinks-style">
+.klink-bar{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:10px;padding:7px 10px;border-radius:9px;background:var(--surface-subtle,#edf2f7);border:1px solid var(--border,#d4dfea)}
+.klink-lbl{font-size:11.5px;font-weight:800;color:var(--ink-muted,#586d84);margin-right:2px;white-space:nowrap}
+.klink-chip{display:inline-flex;align-items:center;gap:3px;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid transparent;cursor:pointer;line-height:1.35;transition:transform .12s,filter .12s;text-decoration:none}
+.klink-chip:hover{transform:translateY(-1px);filter:brightness(.95)}
+.klink-chip.kl-c{background:rgba(196,43,55,.09);border-color:rgba(196,43,55,.28);color:var(--phase-warn,#c42b37)}
+.klink-chip.kl-f{background:rgba(14,90,138,.09);border-color:rgba(14,90,138,.28);color:var(--accent-ink,#0b466c)}
+.klink-chip.kl-q{background:rgba(12,130,99,.10);border-color:rgba(12,130,99,.30);color:var(--phase-eq,#0c8263)}
+.klink-chip.kl-b{background:rgba(176,114,8,.10);border-color:rgba(176,114,8,.30);color:var(--phase-op,#b07208)}
+[data-theme="dark"] .klink-chip.kl-c{background:rgba(242,104,115,.16);border-color:rgba(242,104,115,.36);color:#fda4af}
+[data-theme="dark"] .klink-chip.kl-f{background:rgba(76,168,235,.16);border-color:rgba(76,168,235,.36);color:#93c5fd}
+[data-theme="dark"] .klink-chip.kl-q{background:rgba(50,207,164,.15);border-color:rgba(50,207,164,.36);color:#6ee7b7}
+[data-theme="dark"] .klink-chip.kl-b{background:rgba(242,181,68,.16);border-color:rgba(242,181,68,.36);color:#fcd34d}
+.topic-banner{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:11px 14px;margin-bottom:14px;border-radius:12px;background:var(--accent-soft,#e1eff8);border:1.5px solid var(--accent,#0e5a8a)}
+.topic-banner-main{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.topic-banner-title{font-size:14px;color:var(--ink,#0f1c2a)}
+.concept-hl{box-shadow:0 0 0 3px var(--accent,#0e5a8a),0 10px 26px rgba(14,90,138,.22)!important;border-color:var(--accent,#0e5a8a)!important}
+</style>
+
 </head>
 <body>
 <header class="topbar">
@@ -5794,6 +5814,200 @@ QUIZ_ADD_ITEMS.forEach(q => { if (!QUIZ_BANK.some(ex => ex.id === q.id)) QUIZ_BA
 
 const QUIZ_MAP = {};
 QUIZ_BANK.forEach(q => { QUIZ_MAP[q.id] = q; });
+
+/* ===== V9 化工分离：全站四向知识点↔公式↔193题联动图谱 ===== */
+const FENLI_KG = (function () {
+  var cMeta = {};   // cid -> { id, ch, title, short, qids:[], fids:[] }
+  var fMeta = {};   // fid -> { id, ch, title, short, qids:[], cids:[], bpIds:[] }
+  var qMeta = {};   // qid -> { cids:[], fids:[] }
+
+  function shortLbl(s, maxLen) {
+    var t = String(s || '').replace(/（[^）]*）/g, '').replace(/\([^)]*\)/g, '').trim();
+    return t.length > maxLen ? t.slice(0, maxLen) + '…' : t;
+  }
+
+  // Register all 16 concepts
+  if (typeof CHAPTER_CONTENT !== 'undefined' && CHAPTER_CONTENT) {
+    Object.keys(CHAPTER_CONTENT).forEach(function (ch) {
+      var list = (CHAPTER_CONTENT[ch] && CHAPTER_CONTENT[ch].concepts) || [];
+      list.forEach(function (c) {
+        if (!c || !c.id) return;
+        cMeta[c.id] = { id: c.id, ch: ch, title: c.title || c.id, short: shortLbl(c.title || c.id, 16), qids: [], fids: [] };
+      });
+    });
+  }
+
+  // Register all 21 formula steps
+  if (typeof FORMULA_CHAINS !== 'undefined' && FORMULA_CHAINS) {
+    Object.keys(FORMULA_CHAINS).forEach(function (ch) {
+      var steps = (FORMULA_CHAINS[ch] && FORMULA_CHAINS[ch].steps) || [];
+      steps.forEach(function (st) {
+        if (!st || !st.id) return;
+        fMeta[st.id] = { id: st.id, ch: ch, title: st.title || st.id, short: shortLbl(st.title || st.id, 15), qids: [], cids: [], bpIds: [] };
+      });
+    });
+  }
+
+  // Concept <-> Formula exact domain links
+  var CF_MAP = {
+    'intro-c1': ['intro-f1'],
+    'intro-c2': ['intro-f1'],
+    'intro-c3': ['intro-f1', 'intro-f2', 'intro-f3'],
+    'equil-c1': ['equil-f1', 'equil-f2'],
+    'equil-c2': ['equil-f3', 'equil-f4'],
+    'equil-c3': ['equil-f3', 'equil-f4'],
+    'flash-c1': ['flash-f1'],
+    'flash-c2': ['flash-f2', 'flash-f3'],
+    'mcomp-c1': ['mcomp-f1', 'mcomp-f2'],
+    'mcomp-c2': ['mcomp-f1', 'mcomp-f3'],
+    'mcomp-c3': ['mcomp-f3', 'mcomp-f4', 'mcomp-f5'],
+    'special-c1': ['special-f1'],
+    'special-c2': ['special-f1'],
+    'special-c3': ['special-f1', 'special-f2', 'special-f3'],
+    'azeo-c1': ['azeo-f1', 'azeo-f2'],
+    'azeo-c2': ['azeo-f3']
+  };
+  Object.keys(CF_MAP).forEach(function (cid) {
+    if (!cMeta[cid]) return;
+    CF_MAP[cid].forEach(function (fid) {
+      if (!fMeta[fid]) return;
+      if (cMeta[cid].fids.indexOf(fid) === -1) cMeta[cid].fids.push(fid);
+      if (fMeta[fid].cids.indexOf(cid) === -1) fMeta[fid].cids.push(cid);
+    });
+  });
+
+  // Link BIG_PROBLEMS -> Formula steps
+  if (typeof BIG_PROBLEMS !== 'undefined' && Array.isArray(BIG_PROBLEMS)) {
+    BIG_PROBLEMS.forEach(function (bp) {
+      (bp.formulaIds || []).forEach(function (fid) {
+        if (fMeta[fid] && fMeta[fid].bpIds.indexOf(bp.id) === -1) fMeta[fid].bpIds.push(bp.id);
+      });
+    });
+  }
+
+  // Domain rules for matching every question in QUIZ_BANK (193 items) to exact concept(s) & formula(s)
+  var C_RULES = {
+    intro: [
+      ['intro-c3', /设计变量|自由度|N_D|N_V|N_C|N_u|分凝器|再沸器|平衡级|约束方程|可调|固定变量|进料板|总变量|级间/],
+      ['intro-c2', /分离方法|分离因子|物性|选择|挥发度|溶解度|沸点|渗透|吸附|结晶|萃取|膜分离|热敏/],
+      ['intro-c1', /机械分离|平衡分离|速率分离|传质分离|均相|非均相|ESA|MSA|分离剂|过滤|沉降|离心|分类|普通精馏/]
+    ],
+    equil: [
+      ['equil-c3', /框图|流程图|试差|迭代|初值|收敛|修正|步骤|假定/],
+      ['equil-c2', /泡点|露点|全凝器|分凝器|冷凝器|塔顶|塔底|再沸器|T_b|T_d|p_b|p_d|第一.*气泡|第一.*液滴/],
+      ['equil-c1', /相平衡|K_i|相对挥发度|α|列线图|活度系数|状态方程|EOS|逸度|理想溶液|拉乌尔|压力.*升高|温度.*升高/]
+    ],
+    flash: [
+      ['flash-c2', /Rachford|R-R|单调|汽化率|ψ|牛顿|流量|组成|物料衡算|迭代|f\(ψ\)|根/],
+      ['flash-c1', /闪蒸|成立条件|过冷|过热|两相|ΣK|Σz|绝热|等温|部分汽化|部分冷凝|判据/]
+    ],
+    mcomp: [
+      ['mcomp-c3', /进料热状态|q\s*=|q值|冷液|饱和液|汽液混合|饱和汽|过热汽|进料板|Kirkbride|N_R|N_S|加料/],
+      ['mcomp-c2', /塔压|冷却水|冷凝器|泡点|露点|塔顶温度|塔釜温度|临界|压力估算/],
+      ['mcomp-c1', /关键组分|LK|HK|清晰分割|非关键|Fenske|Underwood|Gilliland|N_min|R_m|回流比|多组分|精馏|特征根|θ|最小回流|最少理论/]
+    ],
+    special: [
+      ['special-c2', /反应精馏|可逆反应|转化率|催化剂|反应热|反应段|酯化|水解/],
+      ['special-c3', /萃取精馏|溶剂|萃取剂|回流比|溶剂比|塔顶不合格|挥发度|选择性|溶解性|极性|溶剂回收|加料口/],
+      ['special-c1', /特殊精馏|普通精馏|相对挥发度.*1|共沸|恒沸|沸点相近|分离边界/]
+    ],
+    azeo: [
+      ['azeo-c2', /区别|对比|异同|萃取精馏.*共沸|共沸.*萃取|能耗|汽化潜热|沸点高|沸点低|用量/],
+      ['azeo-c1', /共沸|恒沸|夹带剂|变压|PSD|压力敏感|非均相|均相|分相器|分层|进料位置|最高|最低|蒸馏边界/]
+    ]
+  };
+
+  var F_RULES = {
+    intro: [
+      ['intro-f2', /C\s*\+\s*2|物流|单相|总变量|N_V|热流/],
+      ['intro-f3', /2C\s*\+\s*3|约束|平衡级|N_C|分凝器|再沸器|三选一/],
+      ['intro-f1', /设计变量|N_D|自由度|可调|固定|分离|均相|ESA|MSA/]
+    ],
+    equil: [
+      ['equil-f3', /泡点|Σ\s*K|全凝器|T_b|p_b|气泡/],
+      ['equil-f4', /露点|y_i\s*\/\s*K|分凝器|T_d|p_d|液滴/],
+      ['equil-f2', /状态方程|EOS|活度系数|γ|逸度|φ|非理想|理想/],
+      ['equil-f1', /相平衡常数|K_i|相对挥发度|α|列线图|温度|压力/]
+    ],
+    flash: [
+      ['flash-f2', /Rachford|R-R|单调|ψ|f\(ψ\)|迭代/],
+      ['flash-f3', /组成|流量|x_i|y_i|V\s*=|L\s*=|衡算/],
+      ['flash-f1', /成立|判据|过冷|过热|ΣK|Σz|两相|闪蒸/]
+    ],
+    mcomp: [
+      ['mcomp-f1', /Fenske|全回流|最少理论|N_min|N_m/],
+      ['mcomp-f2', /非关键|清晰分割|分配|关键组分|LK|HK/],
+      ['mcomp-f3', /Underwood|特征根|θ|最小回流|R_m|q/],
+      ['mcomp-f4', /Gilliland|Molokanov|理论板数|回流比|1\.3|向上取整/],
+      ['mcomp-f5', /Kirkbride|N_R|N_S|进料板|进料位置|加料/]
+    ],
+    special: [
+      ['special-f3', /回流比|塔顶不合格|溶剂比|稀释|操作/],
+      ['special-f2', /脱溶剂|拟二元|简捷|组成|塔釜/],
+      ['special-f1', /萃取剂|选择性|活度系数|相对挥发度|反应精馏|特殊精馏|溶剂/]
+    ],
+    azeo: [
+      ['azeo-f1', /变压|PSD|压力敏感|跨界|高低压/],
+      ['azeo-f2', /非均相|分相器|进料位置|分层|三段/],
+      ['azeo-f3', /对比|区别|萃取精馏|夹带剂|共沸|能耗/]
+    ]
+  };
+
+  function matchChapter(q) {
+    var ch = q.ch || 'intro';
+    var txt = [q.q || q.stem || '', q.explain || '', Array.isArray(q.opts) ? q.opts.join(' ') : '', q.answerText || ''].join(' ');
+    var cids = [], fids = [];
+    (C_RULES[ch] || []).forEach(function (rule) {
+      if (rule[1].test(txt) && cMeta[rule[0]] && cids.indexOf(rule[0]) === -1) cids.push(rule[0]);
+    });
+    if (!cids.length) {
+      var chConcepts = (typeof CHAPTER_CONTENT !== 'undefined' && CHAPTER_CONTENT[ch] && CHAPTER_CONTENT[ch].concepts) || [];
+      if (chConcepts.length && chConcepts[0].id) cids.push(chConcepts[0].id);
+    }
+    (F_RULES[ch] || []).forEach(function (rule) {
+      if (rule[1].test(txt) && fMeta[rule[0]] && fids.indexOf(rule[0]) === -1) fids.push(rule[0]);
+    });
+    if (!fids.length && cids.length && cMeta[cids[0]] && cMeta[cids[0]].fids.length) {
+      fids.push(cMeta[cids[0]].fids[0]);
+    }
+    return { cids: cids.slice(0, 2), fids: fids.slice(0, 2) };
+  }
+
+  if (typeof QUIZ_BANK !== 'undefined' && Array.isArray(QUIZ_BANK)) {
+    QUIZ_BANK.forEach(function (q) {
+      var res = matchChapter(q);
+      qMeta[q.id] = res;
+      res.cids.forEach(function (cid) {
+        if (cMeta[cid] && cMeta[cid].qids.indexOf(q.id) === -1) cMeta[cid].qids.push(q.id);
+      });
+      res.fids.forEach(function (fid) {
+        if (fMeta[fid] && fMeta[fid].qids.indexOf(q.id) === -1) fMeta[fid].qids.push(q.id);
+      });
+    });
+  }
+
+  // Guarantee zero empty concepts or formulas by sharing chapter fallback if needed
+  Object.keys(cMeta).forEach(function (cid) {
+    if (!cMeta[cid].qids.length) {
+      var ch = cMeta[cid].ch;
+      (QUIZ_BANK || []).forEach(function (q) {
+        if (q.ch === ch && cMeta[cid].qids.length < 4) cMeta[cid].qids.push(q.id);
+      });
+    }
+  });
+  Object.keys(fMeta).forEach(function (fid) {
+    if (!fMeta[fid].qids.length) {
+      fMeta[fid].cids.forEach(function (cid) {
+        ((cMeta[cid] && cMeta[cid].qids) || []).forEach(function (qid) {
+          if (fMeta[fid].qids.indexOf(qid) === -1) fMeta[fid].qids.push(qid);
+        });
+      });
+    }
+  });
+
+  return { cMeta: cMeta, fMeta: fMeta, qMeta: qMeta };
+})();
+
 
 
 /* ===== src/labs/lab_intro.js ===== */
@@ -13211,11 +13425,24 @@ function renderFormulaChainSection(chId) {
             ${st.explain ? `<div style="font-size:var(--text-sm);color:var(--ink-2);line-height:1.65">${mathify(st.explain)}</div>` : ''}
             ${st.policyNote ? `<div style="font-size:var(--text-sm);color:${isMust ? 'var(--phase-warn)' : 'var(--phase-eq)'};font-weight:600">${esc(st.policyNote)}</div>` : ''}
 
-            <div class="f-card-foot">
+            <div class="f-card-foot" style="flex-direction:column;align-items:stretch;gap:7px">
               <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center">
                 <span>课件出处：</span>
                 ${st.src && st.src.length ? srcLinks(st.src) : '<span>见本章课件</span>'}
               </div>
+              ${(() => {
+                const fm = (typeof FENLI_KG !== 'undefined' && st.id) ? FENLI_KG.fMeta[st.id] : null;
+                if (!fm || (!fm.qids.length && !fm.cids.length)) return '';
+                return `<div class="klink-bar" style="margin-top:0">
+                  <span class="klink-lbl">🔗 练题联动</span>
+                  ${fm.qids.length ? `<button type="button" class="klink-chip kl-q" data-go-topic="formula:${esc(chId)}:${esc(st.id)}">📝 专项刷本公式（${fm.qids.length} 题）</button>` : ''}
+                  ${fm.cids.slice(0, 2).map(cid => {
+                    const cm = FENLI_KG.cMeta[cid];
+                    return cm ? `<button type="button" class="klink-chip kl-c" data-jump-concept="${esc(cm.ch)}:${esc(cid)}">🚩 ${esc(cm.short)}</button>` : '';
+                  }).join('')}
+                  ${fm.bpIds && fm.bpIds.length ? `<button type="button" class="klink-chip kl-b" data-go-quiz-view="big">⭐ 关联大题 (${fm.bpIds.length}) →</button>` : ''}
+                </div>`;
+              })()}
             </div>
           </article>
         `;
@@ -13343,8 +13570,26 @@ function renderConceptBlockHTML(c) {
     inner = `<div>${mathify(c.body)}</div>`;
   }
 
+  const kgC = (typeof FENLI_KG !== 'undefined' && c.id) ? FENLI_KG.cMeta[c.id] : null;
+  const cQids = kgC ? kgC.qids : [];
+  const cFids = kgC ? kgC.fids : [];
+  const kBar = (cQids.length || cFids.length) ? `
+    <div class="klink-bar">
+      <span class="klink-lbl">🔗 考点连题 (${cQids.length})</span>
+      ${cQids.length ? `<button type="button" class="klink-chip kl-q" data-go-topic="concept:${esc(c.id)}">📝 专项刷本知识点（${cQids.length} 题）</button>` : ''}
+      ${cQids.slice(0, 4).map(qid => {
+        const q = QUIZ_MAP[qid];
+        if (!q) return '';
+        return `<button type="button" class="klink-chip kl-q" data-jump-quiz="${esc(qid)}" title="${esc(clipMathPreview(q.q || q.stem || '', 60))}">${esc(TYPE_LABEL_MAP[q.type] || '练')} · ${esc(clipMathPreview(q.q || q.stem || '', 12))}</button>`;
+      }).join('')}
+      ${cFids.map(fid => {
+        const fm = FENLI_KG.fMeta[fid];
+        return fm ? `<button type="button" class="klink-chip kl-f" data-jump-formula="${esc(fm.ch)}:${esc(fid)}">✍️ ${esc(fm.short)}</button>` : '';
+      }).join('')}
+    </div>` : '';
+
   return `
-    <details class="concept-item" open>
+    <details class="concept-item" id="concept-${esc(c.id || '')}" open>
       <summary>
         <span>${esc(c.title || '')}${c.subtitle ? `<span style="font-weight:500;color:var(--ink-muted);margin-left:8px;font-size:var(--text-sm)">${esc(c.subtitle)}</span>` : ''}</span>
         <span style="display:inline-flex;gap:5px;flex-wrap:wrap">${c.src && c.src.length ? srcLinks(c.src) : ''}</span>
@@ -13352,6 +13597,7 @@ function renderConceptBlockHTML(c) {
       <div class="concept-body">
         ${c.callout ? `<div class="playbook-tip" style="margin-bottom:10px">${mathify(c.callout)}</div>` : ''}
         ${inner}
+        ${kBar}
       </div>
     </details>
   `;
@@ -13551,7 +13797,8 @@ const QUIZ_STATE = {
   wrongOnly: false,
   bookmarkOnly: false,
   random: false,
-  randomSeed: 1
+  randomSeed: 1,
+  topicFilter: null
 };
 
 const TYPE_LABEL_MAP = {
@@ -13943,7 +14190,10 @@ function getFilteredQuizBank() {
   const bmStore = Store.data.bookmarks || {};
   const bp = QUIZ_STATE.bankPaper || 'all';
 
+  const tf = QUIZ_STATE.topicFilter;
+  const tfSet = (tf && Array.isArray(tf.qids)) ? new Set(tf.qids) : null;
   let list = bank.filter(q => {
+    if (tfSet && !tfSet.has(q.id)) return false;
     if (QUIZ_STATE.bankCh !== 'all' && q.ch !== QUIZ_STATE.bankCh) return false;
     if (QUIZ_STATE.bankType === 'calc') {
       if (!(q.type === 'num' || q.qcat === 'calc')) return false;
@@ -14066,6 +14316,21 @@ function renderSingleQuizCardHTML(q, displayIdx) {
 
       <div class="q-stem">${mathify(q.q || q.stem || '')}</div>
       ${body}
+      ${(() => {
+        const qm = (typeof FENLI_KG !== 'undefined' && q.id) ? FENLI_KG.qMeta[q.id] : null;
+        if (!qm || (!qm.cids.length && !qm.fids.length)) return '';
+        return `<div class="klink-bar">
+          <span class="klink-lbl">🔗 考点联动</span>
+          ${qm.cids.map(cid => {
+            const cm = FENLI_KG.cMeta[cid];
+            return cm ? `<button type="button" class="klink-chip kl-c" data-jump-concept="${esc(cm.ch)}:${esc(cid)}" title="${esc('查看知识点：' + cm.title)}">🚩 ${esc(cm.short)}</button>` : '';
+          }).join('')}
+          ${qm.fids.map(fid => {
+            const fm = FENLI_KG.fMeta[fid];
+            return fm ? `<button type="button" class="klink-chip kl-f" data-jump-formula="${esc(fm.ch)}:${esc(fid)}" title="${esc('查看公式：' + fm.title)}">✍️ ${esc(fm.short)}</button>` : '';
+          }).join('')}
+        </div>`;
+      })()}
     </article>
   `;
 }
@@ -14126,6 +14391,23 @@ function renderBankViewHTML() {
       ${bp !== 'all' ? `<span style="margin-left:8px;color:var(--accent-ink)">（正在按试卷筛选：点「全部试卷」恢复合并总题库，相同母题已跨卷合并标注多套来源）</span>` : ''}
     </p>
 
+    ${(() => {
+      const tf = QUIZ_STATE.topicFilter;
+      if (!tf) return '';
+      const qStore = Store.data.quiz || {};
+      const doneN = (tf.qids || []).filter(qid => qStore[qid] && (qStore[qid].picked !== undefined || qStore[qid].submitted || qStore[qid].self)).length;
+      return `<div class="topic-banner">
+        <div class="topic-banner-main">
+          <span class="policy-flag must">🎯 ${esc(tf.badge)}</span>
+          <strong class="topic-banner-title">${esc(tf.title)}</strong>
+          <span style="font-size:var(--text-sm);color:var(--ink-2)">关联共 <strong>${tf.qids.length}</strong> 题 · 已练 ${doneN}/${tf.qids.length}</span>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          ${tf.backAttr ? `<button type="button" class="action-btn primary" ${tf.backAttr}>← 返回该${tf.kind === 'formula' ? '公式' : '知识点'}</button>` : ''}
+          <button type="button" class="action-btn" data-clear-topic="1">显示全部 ${bankAll.length} 题</button>
+        </div>
+      </div>`;
+    })()}
     <div id="quizBankList">
       ${list.length
         ? list.map((q, idx) => renderSingleQuizCardHTML(q, idx)).join('')
@@ -14731,6 +15013,63 @@ function bindGlobalEvents() {
       return;
     }
 
+    /* Jump directly to a Concept knowledge point block (opens Concepts tab + highlights!) */
+    const jc = t.closest('[data-jump-concept]');
+    if (jc) {
+      const parts = jc.dataset.jumpConcept.split(':');
+      const targetCh = parts[0], cid = parts[1];
+      CH_STATE.subTab = 'concepts';
+      if (APP.route !== 'ch' || APP.ch !== targetCh) location.hash = `#ch/${targetCh}`;
+      else renderApp(false);
+      setTimeout(() => {
+        const el = document.getElementById('concept-' + cid);
+        if (el) {
+          el.open = true;
+          el.classList.add('concept-hl');
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          setTimeout(() => el.classList.remove('concept-hl'), 2400);
+        }
+      }, 90);
+      return;
+    }
+
+    /* Topic-focused quiz practice (from Concept or Formula card) */
+    const gt = t.closest('[data-go-topic]');
+    if (gt) {
+      const parts = gt.dataset.goTopic.split(':');
+      const kind = parts[0];
+      let tf = null;
+      if (kind === 'concept' && FENLI_KG.cMeta[parts[1]]) {
+        const cm = FENLI_KG.cMeta[parts[1]];
+        tf = { kind: 'concept', badge: '知识点专项刷题', title: cm.title, qids: cm.qids, backAttr: `data-jump-concept="${esc(cm.ch)}:${esc(cm.id)}"` };
+      } else if (kind === 'formula' && FENLI_KG.fMeta[parts[2]]) {
+        const fm = FENLI_KG.fMeta[parts[2]];
+        tf = { kind: 'formula', badge: '公式专项刷题', title: fm.title, qids: fm.qids, backAttr: `data-jump-formula="${esc(fm.ch)}:${esc(fm.id)}"` };
+      }
+      if (tf) {
+        QUIZ_STATE.view = 'bank';
+        QUIZ_STATE.topicFilter = tf;
+        QUIZ_STATE.bankCh = 'all';
+        QUIZ_STATE.bankType = 'all';
+        QUIZ_STATE.bankSource = 'all';
+        QUIZ_STATE.bankPaper = 'all';
+        QUIZ_STATE.wrongOnly = false;
+        QUIZ_STATE.bookmarkOnly = false;
+        QUIZ_STATE.random = false;
+        if (APP.route !== 'quiz') location.hash = '#quiz';
+        else renderApp(false);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      return;
+    }
+
+    const ct = t.closest('[data-clear-topic]');
+    if (ct) {
+      QUIZ_STATE.topicFilter = null;
+      renderApp(false);
+      return;
+    }
+
     /* Chapter sub-tab */
     const chTab = t.closest('[data-ch-tab]');
     if (chTab) { CH_STATE.subTab = chTab.dataset.chTab; renderApp(false); return; }
@@ -14741,6 +15080,7 @@ function bindGlobalEvents() {
       const q = (typeof QUIZ_MAP !== 'undefined' && QUIZ_MAP) ? QUIZ_MAP[jq.dataset.jumpQuiz] : null;
       if (q) {
         QUIZ_STATE.view = 'bank';
+        QUIZ_STATE.topicFilter = null;
         QUIZ_STATE.bankCh = q.ch;
         QUIZ_STATE.bankType = 'all';
         QUIZ_STATE.bankSource = 'all';
@@ -14758,6 +15098,7 @@ function bindGlobalEvents() {
     const qcl = t.closest('[data-quiz-ch-link]');
     if (qcl) {
       QUIZ_STATE.view = 'bank';
+      QUIZ_STATE.topicFilter = null;
       QUIZ_STATE.bankCh = qcl.dataset.quizChLink;
       QUIZ_STATE.bankType = 'all';
       QUIZ_STATE.bankSource = 'all';
