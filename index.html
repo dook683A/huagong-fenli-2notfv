@@ -1355,6 +1355,43 @@ svg .cv-box { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; 
 .concept-hl{box-shadow:0 0 0 3px var(--accent,#0e5a8a),0 10px 26px rgba(14,90,138,.22)!important;border-color:var(--accent,#0e5a8a)!important}
 </style>
 
+
+<style id="v10-fenli-fold-style">
+.ch-sec-hdr{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:18px 0 10px;padding:9px 14px;border-radius:10px;background:var(--accent-soft,#e1f3f1);border-left:4px solid var(--accent,#0f766e)}
+.ch-sec-hdr:first-child{margin-top:4px}
+.ch-sec-title{font-size:15px;font-weight:800;color:var(--ink,#0f1c2a);display:flex;align-items:center;gap:8px}
+.ch-sec-meta{font-size:12px;color:var(--ink-muted,#586d84);font-weight:600}
+.mother-group{margin-bottom:14px}
+.mother-group > .q-card{margin-bottom:0!important}
+.mother-group.has-dups > .q-card{border-bottom-left-radius:0;border-bottom-right-radius:0;border-bottom-style:dashed}
+.dup-fold{border:1px solid var(--border,#d4dfea);border-top:none;border-radius:0 0 12px 12px;background:color-mix(in srgb,var(--accent,#0f766e) 5%,var(--surface-subtle,#f4f7f9));overflow:hidden}
+.dup-fold[open]{background:color-mix(in srgb,var(--accent,#0f766e) 7%,var(--surface-subtle,#f4f7f9))}
+.dup-fold-sum{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:9px 14px;font-size:12.5px;color:var(--ink,#0f1c2a);user-select:none;transition:background .14s}
+.dup-fold-sum::-webkit-details-marker{display:none}
+.dup-fold-sum:hover{background:color-mix(in srgb,var(--accent,#0f766e) 11%,transparent)}
+.dup-fold-left{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0}
+.dup-fold-cnt{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:800;background:var(--accent,#0f766e);color:#fff}
+.dup-fold-title{font-weight:700;color:var(--ink,#0f1c2a)}
+.dup-fold-meta{font-size:11.5px;color:var(--ink-muted,#586d84)}
+.dup-fold-cta{font-size:12px;font-weight:700;color:var(--accent-ink,#0b5d56);white-space:nowrap}
+.dup-fold[open] > .dup-fold-sum .dup-fold-cta{font-size:0}
+.dup-fold[open] > .dup-fold-sum .dup-fold-cta::after{content:"收起 ▴";font-size:12px}
+.dup-fold:not([open]) > .dup-fold-sum .dup-fold-cta::after{content:" ▾"}
+.dup-fold-body{padding:10px 12px 12px 16px;border-top:1px dashed var(--border,#d4dfea);border-left:3px solid var(--accent,#0f766e);margin:0 10px 10px;border-radius:0 0 8px 8px;background:var(--surface,#fff)}
+.dup-fold-body .q-card{margin-bottom:10px;box-shadow:none}
+.dup-fold-body .q-card:last-child{margin-bottom:0}
+.prio-pill{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;line-height:1.35}
+.prio-pill.p3{background:rgba(196,43,55,.12);color:#b91c1c;border:1px solid rgba(196,43,55,.30)}
+.prio-pill.p2{background:rgba(176,114,8,.12);color:#9a5b04;border:1px solid rgba(176,114,8,.28)}
+[data-theme="dark"] .prio-pill.p3{background:rgba(248,113,113,.16);color:#fca5a5;border-color:rgba(248,113,113,.35)}
+[data-theme="dark"] .prio-pill.p2{background:rgba(251,191,36,.16);color:#fcd34d;border-color:rgba(251,191,36,.35)}
+.fold-bar-tip{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 12px;margin-bottom:12px;border-radius:10px;font-size:12.5px;background:var(--surface-subtle,#f4f7f9);border:1px solid var(--border,#d4dfea);color:var(--ink-2,#334155)}
+@media (max-width:640px){
+  .dup-fold-body{padding:8px 8px 10px 10px;margin:0 6px 8px}
+  .ch-sec-hdr{padding:8px 10px}
+}
+</style>
+
 </head>
 <body>
 <header class="topbar">
@@ -13798,7 +13835,9 @@ const QUIZ_STATE = {
   bookmarkOnly: false,
   random: false,
   randomSeed: 1,
-  topicFilter: null
+  topicFilter: null,
+  fold: true,
+  prioSort: true
 };
 
 const TYPE_LABEL_MAP = {
@@ -14184,6 +14223,144 @@ function seededShuffle(arr, seed) {
   return a;
 }
 
+
+const FENLI_FOLD_MAP = {"pq-sa-002":{"gid":"fl_i_nd_calc","title":"简单单元设计变量分析（N_D/N_V/N_C 计算与 5 类约束方程）","order":0},"pq-sa-010":{"gid":"fl_i_nd_calc","title":"简单单元设计变量分析（N_D/N_V/N_C 计算与 5 类约束方程）","order":0},"pq-sa-030":{"gid":"fl_i_nd_calc","title":"简单单元设计变量分析（N_D/N_V/N_C 计算与 5 类约束方程）","order":0},"pq-sa-038":{"gid":"fl_i_nd_calc","title":"简单单元设计变量分析（N_D/N_V/N_C 计算与 5 类约束方程）","order":0},"q-hw4-4":{"gid":"fl_i_nd_calc","title":"简单单元设计变量分析（N_D/N_V/N_C 计算与 5 类约束方程）","order":0},"q-intro-4":{"gid":"fl_i_nd_calc","title":"简单单元设计变量分析（N_D/N_V/N_C 计算与 5 类约束方程）","order":0},"q-intro-5":{"gid":"fl_i_nd_calc","title":"简单单元设计变量分析（N_D/N_V/N_C 计算与 5 类约束方程）","order":0},"pq-sa-023":{"gid":"fl_i_nd_calc","title":"简单单元设计变量分析（N_D/N_V/N_C 计算与 5 类约束方程）","order":0},"pq-mc-035":{"gid":"fl_i_nd_calc","title":"简单单元设计变量分析（N_D/N_V/N_C 计算与 5 类约束方程）","order":0},"q-intro-3":{"gid":"fl_i_nd_def","title":"设计变量数定义 N_D = N_V − N_C（3 题同源重复）","order":1},"q-hw4-1":{"gid":"fl_i_nd_def","title":"设计变量数定义 N_D = N_V − N_C（3 题同源重复）","order":1},"pq-mc-016":{"gid":"fl_i_nd_def","title":"设计变量数定义 N_D = N_V − N_C（3 题同源重复）","order":1},"q-hw4-2":{"gid":"fl_i_stream","title":"单相物流独立过程变量数（C+2 与非过程变量判别）","order":2},"pq-mc-058":{"gid":"fl_i_stream","title":"单相物流独立过程变量数（C+2 与非过程变量判别）","order":2},"q-hw4-3":{"gid":"fl_i_stream","title":"单相物流独立过程变量数（C+2 与非过程变量判别）","order":2},"pq-mc-026":{"gid":"fl_i_stream","title":"单相物流独立过程变量数（C+2 与非过程变量判别）","order":2},"pq-mc-047":{"gid":"fl_i_stream","title":"单相物流独立过程变量数（C+2 与非过程变量判别）","order":2},"pq-mc-005":{"gid":"fl_i_stream","title":"单相物流独立过程变量数（C+2 与非过程变量判别）","order":2},"q-hw1-1":{"gid":"fl_i_class","title":"分离过程分类（平衡/速率/机械分离、ESA 与 MSA 媒介）","order":3},"q-intro-1":{"gid":"fl_i_class","title":"分离过程分类（平衡/速率/机械分离、ESA 与 MSA 媒介）","order":3},"q-intro-2":{"gid":"fl_i_class","title":"分离过程分类（平衡/速率/机械分离、ESA 与 MSA 媒介）","order":3},"pq-mc-001":{"gid":"fl_i_class","title":"分离过程分类（平衡/速率/机械分离、ESA 与 MSA 媒介）","order":3},"pq-mc-043":{"gid":"fl_i_class","title":"分离过程分类（平衡/速率/机械分离、ESA 与 MSA 媒介）","order":3},"pq-mc-054":{"gid":"fl_i_class","title":"分离过程分类（平衡/速率/机械分离、ESA 与 MSA 媒介）","order":3},"q-hw1-2":{"gid":"fl_i_class","title":"分离过程分类（平衡/速率/机械分离、ESA 与 MSA 媒介）","order":3},"pq-mc-013":{"gid":"fl_i_class","title":"分离过程分类（平衡/速率/机械分离、ESA 与 MSA 媒介）","order":3},"pq-mc-042":{"gid":"fl_i_class","title":"分离过程分类（平衡/速率/机械分离、ESA 与 MSA 媒介）","order":3},"pq-mc-012":{"gid":"fl_i_heur","title":"分离方法选择与试探规则（含二甲苯/空分/废水处理）","order":4},"pq-mc-032":{"gid":"fl_i_heur","title":"分离方法选择与试探规则（含二甲苯/空分/废水处理）","order":4},"pq-sa-036":{"gid":"fl_i_heur","title":"分离方法选择与试探规则（含二甲苯/空分/废水处理）","order":4},"pq-mc-014":{"gid":"fl_i_heur","title":"分离方法选择与试探规则（含二甲苯/空分/废水处理）","order":4},"pq-mc-023":{"gid":"fl_i_heur","title":"分离方法选择与试探规则（含二甲苯/空分/废水处理）","order":4},"pq-1214-4flow":{"gid":"fl_e_4flow","title":"泡点/露点四框图方程与试差调温/调压方向（12·14 点名 4 考 1）","order":5},"q-eq-4":{"gid":"fl_e_4flow","title":"泡点/露点四框图方程与试差调温/调压方向（12·14 点名 4 考 1）","order":5},"pq-sa-018":{"gid":"fl_e_4flow","title":"泡点/露点四框图方程与试差调温/调压方向（12·14 点名 4 考 1）","order":5},"pq-sa-024":{"gid":"fl_e_4flow","title":"泡点/露点四框图方程与试差调温/调压方向（12·14 点名 4 考 1）","order":5},"pq-sa-031":{"gid":"fl_e_4flow","title":"泡点/露点四框图方程与试差调温/调压方向（12·14 点名 4 考 1）","order":5},"pq-sa-039":{"gid":"fl_e_4flow","title":"泡点/露点四框图方程与试差调温/调压方向（12·14 点名 4 考 1）","order":5},"q-hw3-3":{"gid":"fl_e_4flow","title":"泡点/露点四框图方程与试差调温/调压方向（12·14 点名 4 考 1）","order":5},"pq-mc-057":{"gid":"fl_e_4flow","title":"泡点/露点四框图方程与试差调温/调压方向（12·14 点名 4 考 1）","order":5},"pq-mc-046":{"gid":"fl_e_4flow","title":"泡点/露点四框图方程与试差调温/调压方向（12·14 点名 4 考 1）","order":5},"q-hw3-1":{"gid":"fl_e_4flow","title":"泡点/露点四框图方程与试差调温/调压方向（12·14 点名 4 考 1）","order":5},"q-hw3-2":{"gid":"fl_e_4flow","title":"泡点/露点四框图方程与试差调温/调压方向（12·14 点名 4 考 1）","order":5},"pq-mc-017":{"gid":"fl_e_4flow","title":"泡点/露点四框图方程与试差调温/调压方向（12·14 点名 4 考 1）","order":5},"pq-mc-025":{"gid":"fl_e_4flow","title":"泡点/露点四框图方程与试差调温/调压方向（12·14 点名 4 考 1）","order":5},"pq-mc-027":{"gid":"fl_e_4flow","title":"泡点/露点四框图方程与试差调温/调压方向（12·14 点名 4 考 1）","order":5},"pq-mc-036":{"gid":"fl_e_4flow","title":"泡点/露点四框图方程与试差调温/调压方向（12·14 点名 4 考 1）","order":5},"pq-calc-007":{"gid":"fl_e_iter","title":"多组分泡点/露点温度试差迭代大题（20 分计算核心）","order":6},"pq-calc-010":{"gid":"fl_e_iter","title":"多组分泡点/露点温度试差迭代大题（20 分计算核心）","order":6},"pq-calc-001":{"gid":"fl_e_iter","title":"多组分泡点/露点温度试差迭代大题（20 分计算核心）","order":6},"pq-calc-003":{"gid":"fl_e_iter","title":"多组分泡点/露点温度试差迭代大题（20 分计算核心）","order":6},"pq-calc-005":{"gid":"fl_e_iter","title":"多组分泡点/露点温度试差迭代大题（20 分计算核心）","order":6},"q-eq-5":{"gid":"fl_e_iter","title":"多组分泡点/露点温度试差迭代大题（20 分计算核心）","order":6},"q-hw3-4":{"gid":"fl_e_iter","title":"多组分泡点/露点温度试差迭代大题（20 分计算核心）","order":6},"q-hw3-5":{"gid":"fl_e_iter","title":"多组分泡点/露点温度试差迭代大题（20 分计算核心）","order":6},"q-eq-3":{"gid":"fl_e_iter","title":"多组分泡点/露点温度试差迭代大题（20 分计算核心）","order":6},"pq-sa-001":{"gid":"fl_e_ptk","title":"轻烃 p-T-K 图查相平衡常数 K（4 套历年卷同型查图）","order":7},"pq-sa-009":{"gid":"fl_e_ptk","title":"轻烃 p-T-K 图查相平衡常数 K（4 套历年卷同型查图）","order":7},"pq-sa-029":{"gid":"fl_e_ptk","title":"轻烃 p-T-K 图查相平衡常数 K（4 套历年卷同型查图）","order":7},"pq-sa-037":{"gid":"fl_e_ptk","title":"轻烃 p-T-K 图查相平衡常数 K（4 套历年卷同型查图）","order":7},"pq-sa-017":{"gid":"fl_e_txy","title":"T-x-y 相图读数计算 K、相对挥发度 α 与相态变化","order":8},"pq-sa-022":{"gid":"fl_e_txy","title":"T-x-y 相图读数计算 K、相对挥发度 α 与相态变化","order":8},"pq-sa-011":{"gid":"fl_e_txy","title":"T-x-y 相图读数计算 K、相对挥发度 α 与相态变化","order":8},"q-eq-1":{"gid":"fl_e_txy","title":"T-x-y 相图读数计算 K、相对挥发度 α 与相态变化","order":8},"q-hw2-7":{"gid":"fl_e_txy","title":"T-x-y 相图读数计算 K、相对挥发度 α 与相态变化","order":8},"q-eq-2":{"gid":"fl_e_kdef","title":"相平衡常数 K 定义、温度影响、挥发度 α 与平衡准则","order":9},"pq-mc-044":{"gid":"fl_e_kdef","title":"相平衡常数 K 定义、温度影响、挥发度 α 与平衡准则","order":9},"pq-mc-056":{"gid":"fl_e_kdef","title":"相平衡常数 K 定义、温度影响、挥发度 α 与平衡准则","order":9},"q-hw2-3":{"gid":"fl_e_kdef","title":"相平衡常数 K 定义、温度影响、挥发度 α 与平衡准则","order":9},"q-hw2-4":{"gid":"fl_e_kdef","title":"相平衡常数 K 定义、温度影响、挥发度 α 与平衡准则","order":9},"pq-mc-055":{"gid":"fl_e_kdef","title":"相平衡常数 K 定义、温度影响、挥发度 α 与平衡准则","order":9},"q-hw2-1":{"gid":"fl_e_kdef","title":"相平衡常数 K 定义、温度影响、挥发度 α 与平衡准则","order":9},"q-hw2-2":{"gid":"fl_e_kdef","title":"相平衡常数 K 定义、温度影响、挥发度 α 与平衡准则","order":9},"pq-mc-004":{"gid":"fl_e_kmodel","title":"相平衡常数 K 影响因素与模型（拉乌尔/亨利、EOS vs 活度系数法）","order":10},"pq-mc-015":{"gid":"fl_e_kmodel","title":"相平衡常数 K 影响因素与模型（拉乌尔/亨利、EOS vs 活度系数法）","order":10},"q-hw2-5":{"gid":"fl_e_kmodel","title":"相平衡常数 K 影响因素与模型（拉乌尔/亨利、EOS vs 活度系数法）","order":10},"pq-mc-045":{"gid":"fl_e_kmodel","title":"相平衡常数 K 影响因素与模型（拉乌尔/亨利、EOS vs 活度系数法）","order":10},"pq-mc-003":{"gid":"fl_e_kmodel","title":"相平衡常数 K 影响因素与模型（拉乌尔/亨利、EOS vs 活度系数法）","order":10},"pq-mc-024":{"gid":"fl_e_kmodel","title":"相平衡常数 K 影响因素与模型（拉乌尔/亨利、EOS vs 活度系数法）","order":10},"q-hw2-6":{"gid":"fl_e_kmodel","title":"相平衡常数 K 影响因素与模型（拉乌尔/亨利、EOS vs 活度系数法）","order":10},"q-fl-1":{"gid":"fl_f_rr","title":"Rachford-Rice 方程与单调性判定汽化分率 ψ*（改数重复 5 题）","order":11},"q-hw5-2":{"gid":"fl_f_rr","title":"Rachford-Rice 方程与单调性判定汽化分率 ψ*（改数重复 5 题）","order":11},"pq-mc-028":{"gid":"fl_f_rr","title":"Rachford-Rice 方程与单调性判定汽化分率 ψ*（改数重复 5 题）","order":11},"pq-mc-037":{"gid":"fl_f_rr","title":"Rachford-Rice 方程与单调性判定汽化分率 ψ*（改数重复 5 题）","order":11},"q-fl-5":{"gid":"fl_f_rr","title":"Rachford-Rice 方程与单调性判定汽化分率 ψ*（改数重复 5 题）","order":11},"q-fl-6":{"gid":"fl_f_cond","title":"闪蒸成立条件（ΣKz>1 且 Σz/K>1）与进料相态判别","order":12},"q-hw5-1":{"gid":"fl_f_cond","title":"闪蒸成立条件（ΣKz>1 且 Σz/K>1）与进料相态判别","order":12},"pq-mc-018":{"gid":"fl_f_cond","title":"闪蒸成立条件（ΣKz>1 且 Σz/K>1）与进料相态判别","order":12},"q-fl-2":{"gid":"fl_f_cond","title":"闪蒸成立条件（ΣKz>1 且 Σz/K>1）与进料相态判别","order":12},"q-fl-3":{"gid":"fl_f_cond","title":"闪蒸成立条件（ΣKz>1 且 Σz/K>1）与进料相态判别","order":12},"pq-mc-006":{"gid":"fl_f_cond","title":"闪蒸成立条件（ΣKz>1 且 Σz/K>1）与进料相态判别","order":12},"pq-sa-003":{"gid":"fl_f_cond","title":"闪蒸成立条件（ΣKz>1 且 Σz/K>1）与进料相态判别","order":12},"q-fl-4":{"gid":"fl_f_calc","title":"等温闪蒸 ψ* 线性插值与平衡液相组成 x_i 计算","order":13},"q-hw5-3":{"gid":"fl_f_calc","title":"等温闪蒸 ψ* 线性插值与平衡液相组成 x_i 计算","order":13},"q-hw5-4":{"gid":"fl_f_calc","title":"等温闪蒸 ψ* 线性插值与平衡液相组成 x_i 计算","order":13},"pq-mc-048":{"gid":"fl_f_adiab","title":"闪蒸概念辨析与绝热闪蒸自由度","order":14},"pq-mc-007":{"gid":"fl_f_adiab","title":"闪蒸概念辨析与绝热闪蒸自由度","order":14},"pq-calc-002":{"gid":"fl_m_fug_calc","title":"多组分精馏 FUG 简捷法完整计算大题（12 分核心 · 4 套卷同法）","order":15},"pq-calc-004":{"gid":"fl_m_fug_calc","title":"多组分精馏 FUG 简捷法完整计算大题（12 分核心 · 4 套卷同法）","order":15},"pq-calc-006":{"gid":"fl_m_fug_calc","title":"多组分精馏 FUG 简捷法完整计算大题（12 分核心 · 4 套卷同法）","order":15},"pq-calc-009":{"gid":"fl_m_fug_calc","title":"多组分精馏 FUG 简捷法完整计算大题（12 分核心 · 4 套卷同法）","order":15},"pq-1214-dialectic":{"gid":"fl_m_fenske","title":"Fenske 方程求 N_min、平均相对挥发度 ᾱ 与辩证简答","order":16},"q-mc-5":{"gid":"fl_m_fenske","title":"Fenske 方程求 N_min、平均相对挥发度 ᾱ 与辩证简答","order":16},"pq-sa-016":{"gid":"fl_m_fenske","title":"Fenske 方程求 N_min、平均相对挥发度 ᾱ 与辩证简答","order":16},"pq-sa-021":{"gid":"fl_m_fenske","title":"Fenske 方程求 N_min、平均相对挥发度 ᾱ 与辩证简答","order":16},"q-mc-4":{"gid":"fl_m_fenske","title":"Fenske 方程求 N_min、平均相对挥发度 ᾱ 与辩证简答","order":16},"pq-mc-008":{"gid":"fl_m_fenske","title":"Fenske 方程求 N_min、平均相对挥发度 ᾱ 与辩证简答","order":16},"pq-mc-029":{"gid":"fl_m_fenske","title":"Fenske 方程求 N_min、平均相对挥发度 ᾱ 与辩证简答","order":16},"pq-mc-049":{"gid":"fl_m_fenske","title":"Fenske 方程求 N_min、平均相对挥发度 ᾱ 与辩证简答","order":16},"pq-mc-059":{"gid":"fl_m_fenske","title":"Fenske 方程求 N_min、平均相对挥发度 ᾱ 与辩证简答","order":16},"q-sh-1":{"gid":"fl_m_clear","title":"轻重关键组分判定与清晰分割物料衡算表（9 题同考）","order":17},"q-mc-1":{"gid":"fl_m_clear","title":"轻重关键组分判定与清晰分割物料衡算表（9 题同考）","order":17},"q-mc-2":{"gid":"fl_m_clear","title":"轻重关键组分判定与清晰分割物料衡算表（9 题同考）","order":17},"pq-sa-004":{"gid":"fl_m_clear","title":"轻重关键组分判定与清晰分割物料衡算表（9 题同考）","order":17},"pq-sa-032":{"gid":"fl_m_clear","title":"轻重关键组分判定与清晰分割物料衡算表（9 题同考）","order":17},"pq-sa-040":{"gid":"fl_m_clear","title":"轻重关键组分判定与清晰分割物料衡算表（9 题同考）","order":17},"q-mc-6":{"gid":"fl_m_clear","title":"轻重关键组分判定与清晰分割物料衡算表（9 题同考）","order":17},"q-mc-3":{"gid":"fl_m_clear","title":"轻重关键组分判定与清晰分割物料衡算表（9 题同考）","order":17},"pq-mc-038":{"gid":"fl_m_clear","title":"轻重关键组分判定与清晰分割物料衡算表（9 题同考）","order":17},"q-sh-2":{"gid":"fl_m_fug_step","title":"FUG 简捷法步骤/框图与 Underwood/Gilliland/Kirkbride 专项","order":18},"pq-sa-012":{"gid":"fl_m_fug_step","title":"FUG 简捷法步骤/框图与 Underwood/Gilliland/Kirkbride 专项","order":18},"pq-sa-019":{"gid":"fl_m_fug_step","title":"FUG 简捷法步骤/框图与 Underwood/Gilliland/Kirkbride 专项","order":18},"pq-sa-025":{"gid":"fl_m_fug_step","title":"FUG 简捷法步骤/框图与 Underwood/Gilliland/Kirkbride 专项","order":18},"q-mc-7":{"gid":"fl_m_fug_step","title":"FUG 简捷法步骤/框图与 Underwood/Gilliland/Kirkbride 专项","order":18},"q-mc-8":{"gid":"fl_m_fug_step","title":"FUG 简捷法步骤/框图与 Underwood/Gilliland/Kirkbride 专项","order":18},"q-mc-10":{"gid":"fl_m_fug_step","title":"FUG 简捷法步骤/框图与 Underwood/Gilliland/Kirkbride 专项","order":18},"q-mc-11":{"gid":"fl_m_fug_step","title":"FUG 简捷法步骤/框图与 Underwood/Gilliland/Kirkbride 专项","order":18},"q-mc-9":{"gid":"fl_m_fug_step","title":"FUG 简捷法步骤/框图与 Underwood/Gilliland/Kirkbride 专项","order":18},"q-hot-2":{"gid":"fl_m_fug_step","title":"FUG 简捷法步骤/框图与 Underwood/Gilliland/Kirkbride 专项","order":18},"pq-mc-019":{"gid":"fl_m_fug_step","title":"FUG 简捷法步骤/框图与 Underwood/Gilliland/Kirkbride 专项","order":18},"q-mc-12":{"gid":"fl_m_fug_step","title":"FUG 简捷法步骤/框图与 Underwood/Gilliland/Kirkbride 专项","order":18},"pq-sa-007":{"gid":"fl_m_seq","title":"多组分分离序列启发法规则（选错 + 画序列树 · 8 题高频重复）","order":19},"pq-sa-015":{"gid":"fl_m_seq","title":"多组分分离序列启发法规则（选错 + 画序列树 · 8 题高频重复）","order":19},"pq-sa-028":{"gid":"fl_m_seq","title":"多组分分离序列启发法规则（选错 + 画序列树 · 8 题高频重复）","order":19},"pq-sa-035":{"gid":"fl_m_seq","title":"多组分分离序列启发法规则（选错 + 画序列树 · 8 题高频重复）","order":19},"pq-sa-041":{"gid":"fl_m_seq","title":"多组分分离序列启发法规则（选错 + 画序列树 · 8 题高频重复）","order":19},"pq-mc-041":{"gid":"fl_m_seq","title":"多组分分离序列启发法规则（选错 + 画序列树 · 8 题高频重复）","order":19},"pq-mc-053":{"gid":"fl_m_seq","title":"多组分分离序列启发法规则（选错 + 画序列树 · 8 题高频重复）","order":19},"pq-mc-063":{"gid":"fl_m_seq","title":"多组分分离序列启发法规则（选错 + 画序列树 · 8 题高频重复）","order":19},"pq-calc-008":{"gid":"fl_m_abs","title":"多组分烃油吸收计算大题（仅改温度 38℃/35℃ 孪生题）","order":20},"pq-calc-011":{"gid":"fl_m_abs","title":"多组分烃油吸收计算大题（仅改温度 38℃/35℃ 孪生题）","order":20},"q-hot-1":{"gid":"fl_m_press","title":"精馏塔操作压力影响、p_D 估算与普通精馏适用条件","order":21},"q-hot-4":{"gid":"fl_m_press","title":"精馏塔操作压力影响、p_D 估算与普通精馏适用条件","order":21},"pq-sa-008":{"gid":"fl_m_press","title":"精馏塔操作压力影响、p_D 估算与普通精馏适用条件","order":21},"q-sh-3":{"gid":"fl_s_ext_sol","title":"萃取精馏溶剂选择原则、极性/氢键与溶剂选择性","order":22},"pq-sa-033":{"gid":"fl_s_ext_sol","title":"萃取精馏溶剂选择原则、极性/氢键与溶剂选择性","order":22},"q-sp-4":{"gid":"fl_s_ext_sol","title":"萃取精馏溶剂选择原则、极性/氢键与溶剂选择性","order":22},"pq-mc-010":{"gid":"fl_s_ext_sol","title":"萃取精馏溶剂选择原则、极性/氢键与溶剂选择性","order":22},"pq-mc-050":{"gid":"fl_s_ext_sol","title":"萃取精馏溶剂选择原则、极性/氢键与溶剂选择性","order":22},"q-hot-3":{"gid":"fl_s_ext_sol","title":"萃取精馏溶剂选择原则、极性/氢键与溶剂选择性","order":22},"q-sp-5":{"gid":"fl_s_ext_op","title":"萃取精馏塔操作调节（塔顶不合格加溶剂、溶剂进出与拟二元）","order":23},"pq-mc-009":{"gid":"fl_s_ext_op","title":"萃取精馏塔操作调节（塔顶不合格加溶剂、溶剂进出与拟二元）","order":23},"q-sp-1":{"gid":"fl_s_ext_op","title":"萃取精馏塔操作调节（塔顶不合格加溶剂、溶剂进出与拟二元）","order":23},"q-sp-3":{"gid":"fl_s_ext_op","title":"萃取精馏塔操作调节（塔顶不合格加溶剂、溶剂进出与拟二元）","order":23},"q-sp-6":{"gid":"fl_s_ext_op","title":"萃取精馏塔操作调节（塔顶不合格加溶剂、溶剂进出与拟二元）","order":23},"q-sp-7":{"gid":"fl_s_ext_op","title":"萃取精馏塔操作调节（塔顶不合格加溶剂、溶剂进出与拟二元）","order":23},"q-sp-8":{"gid":"fl_s_ext_op","title":"萃取精馏塔操作调节（塔顶不合格加溶剂、溶剂进出与拟二元）","order":23},"q-sp-2":{"gid":"fl_s_react","title":"反应精馏适用条件（第 ①③④ 类反应产物最易挥发）","order":24},"q-sh-6":{"gid":"fl_s_react","title":"反应精馏适用条件（第 ①③④ 类反应产物最易挥发）","order":24},"pq-sa-020":{"gid":"fl_s_abs_cond","title":"吸收有利条件、吸收因子 A 与四大影响参数（4 道同干题）","order":25},"pq-sa-034":{"gid":"fl_s_abs_cond","title":"吸收有利条件、吸收因子 A 与四大影响参数（4 道同干题）","order":25},"pq-mc-011":{"gid":"fl_s_abs_cond","title":"吸收有利条件、吸收因子 A 与四大影响参数（4 道同干题）","order":25},"pq-mc-022":{"gid":"fl_s_abs_cond","title":"吸收有利条件、吸收因子 A 与四大影响参数（4 道同干题）","order":25},"pq-mc-031":{"gid":"fl_s_abs_cond","title":"吸收有利条件、吸收因子 A 与四大影响参数（4 道同干题）","order":25},"pq-mc-062":{"gid":"fl_s_abs_cond","title":"吸收有利条件、吸收因子 A 与四大影响参数（4 道同干题）","order":25},"pq-mc-040":{"gid":"fl_s_abs_cond","title":"吸收有利条件、吸收因子 A 与四大影响参数（4 道同干题）","order":25},"pq-mc-052":{"gid":"fl_s_abs_cond","title":"吸收有利条件、吸收因子 A 与四大影响参数（4 道同干题）","order":25},"pq-sa-014":{"gid":"fl_s_abs_th","title":"吸收热效应、吸收剂选择、吸收 vs 精馏与液液萃取原理","order":26},"pq-sa-027":{"gid":"fl_s_abs_th","title":"吸收热效应、吸收剂选择、吸收 vs 精馏与液液萃取原理","order":26},"pq-sa-006":{"gid":"fl_s_abs_th","title":"吸收热效应、吸收剂选择、吸收 vs 精馏与液液萃取原理","order":26},"pq-mc-034":{"gid":"fl_s_abs_th","title":"吸收热效应、吸收剂选择、吸收 vs 精馏与液液萃取原理","order":26},"q-sh-5":{"gid":"fl_a_het","title":"正丁醇-水二元非均相共沸精馏进料位置与分层器区间判定（7 题）","order":27},"q-az-4":{"gid":"fl_a_het","title":"正丁醇-水二元非均相共沸精馏进料位置与分层器区间判定（7 题）","order":27},"q-az-5":{"gid":"fl_a_het","title":"正丁醇-水二元非均相共沸精馏进料位置与分层器区间判定（7 题）","order":27},"q-az-3":{"gid":"fl_a_het","title":"正丁醇-水二元非均相共沸精馏进料位置与分层器区间判定（7 题）","order":27},"pq-mc-021":{"gid":"fl_a_het","title":"正丁醇-水二元非均相共沸精馏进料位置与分层器区间判定（7 题）","order":27},"pq-mc-060":{"gid":"fl_a_het","title":"正丁醇-水二元非均相共沸精馏进料位置与分层器区间判定（7 题）","order":27},"pq-mc-030":{"gid":"fl_a_het","title":"正丁醇-水二元非均相共沸精馏进料位置与分层器区间判定（7 题）","order":27},"pq-sa-013":{"gid":"fl_a_psd","title":"双塔变压共沸精馏（MEK-水 / 乙醇-苯进料塔与 5% 适用条件）","order":28},"q-az-1":{"gid":"fl_a_psd","title":"双塔变压共沸精馏（MEK-水 / 乙醇-苯进料塔与 5% 适用条件）","order":28},"q-az-2":{"gid":"fl_a_psd","title":"双塔变压共沸精馏（MEK-水 / 乙醇-苯进料塔与 5% 适用条件）","order":28},"q-az-6":{"gid":"fl_a_psd","title":"双塔变压共沸精馏（MEK-水 / 乙醇-苯进料塔与 5% 适用条件）","order":28},"pq-mc-039":{"gid":"fl_a_psd","title":"双塔变压共沸精馏（MEK-水 / 乙醇-苯进料塔与 5% 适用条件）","order":28},"pq-mc-051":{"gid":"fl_a_psd","title":"双塔变压共沸精馏（MEK-水 / 乙醇-苯进料塔与 5% 适用条件）","order":28},"pq-mc-061":{"gid":"fl_a_psd","title":"双塔变压共沸精馏（MEK-水 / 乙醇-苯进料塔与 5% 适用条件）","order":28},"q-sh-4":{"gid":"fl_a_cmp","title":"共沸精馏 vs 萃取精馏对比、共沸剂选择与无水乙醇制备","order":29},"q-az-7":{"gid":"fl_a_cmp","title":"共沸精馏 vs 萃取精馏对比、共沸剂选择与无水乙醇制备","order":29},"q-az-8":{"gid":"fl_a_cmp","title":"共沸精馏 vs 萃取精馏对比、共沸剂选择与无水乙醇制备","order":29},"pq-sa-005":{"gid":"fl_a_cmp","title":"共沸精馏 vs 萃取精馏对比、共沸剂选择与无水乙醇制备","order":29},"pq-sa-026":{"gid":"fl_a_cmp","title":"共沸精馏 vs 萃取精馏对比、共沸剂选择与无水乙醇制备","order":29},"pq-mc-002":{"gid":"fl_a_cmp","title":"共沸精馏 vs 萃取精馏对比、共沸剂选择与无水乙醇制备","order":29},"pq-mc-020":{"gid":"fl_a_cmp","title":"共沸精馏 vs 萃取精馏对比、共沸剂选择与无水乙醇制备","order":29},"pq-mc-033":{"gid":"fl_a_cmp","title":"共沸精馏 vs 萃取精馏对比、共沸剂选择与无水乙醇制备","order":29}};
+const FENLI_OPEN_FOLDS = {};
+const FENLI_CH_ORDER = { intro: 1, equil: 2, flash: 3, mcomp: 4, special: 5, azeo: 6 };
+function fenliPrioInfo(q) {
+  var score = 0, tier = 1;
+  if (q.sourceTag === '红笔必考') { score += 45; tier = 3; }
+  else if (q.sourceTag === '书面作业') { score += 28; tier = 2; }
+  else if (q.sourceTag === '历年真题') { score += 24; tier = 2; }
+  else { score += 14; }
+  if (q.id && q.id.indexOf('pq-1214-') === 0) { score += 40; tier = 3; }
+  if (q.id && q.id.indexOf('pq-calc-') === 0) { score += 38; tier = 3; }
+  else if (q.qcat === 'calc' || q.type === 'num') { score += 22; }
+  else if (q.type === 'short') { score += 16; }
+  if (Array.isArray(q.papers) && q.papers.length >= 2) {
+    score += q.papers.length * 10;
+    if (q.papers.length >= 3) tier = 3;
+  }
+  if (q.sourceTag === '红笔必考' && (q.type === 'short' || q.type === 'num')) score += 12;
+  if (score >= 50) tier = 3;
+  else if (score >= 28 && tier < 2) tier = 2;
+  return { tier: tier, score: score };
+}
+function fenliPrioBadge(q) {
+  var p = fenliPrioInfo(q);
+  if (p.tier === 3) return '<span class="prio-pill p3">🔥 本章必考</span>';
+  if (p.tier === 2) return '<span class="prio-pill p2">⭐ 高频重点</span>';
+  return '';
+}
+function fenliIsAnswered(q) {
+  var st = (Store.data.quiz || {})[q.id];
+  return !!(st && (st.picked !== undefined || st.submitted || st.self));
+}
+function fenliFoldTypeSummary(dups) {
+  var c = { calc: 0, num: 0, short: 0, single: 0, multi: 0 };
+  dups.forEach(function (q) {
+    if (q.id && q.id.indexOf('pq-calc-') === 0) c.calc++;
+    else c[q.type] = (c[q.type] || 0) + 1;
+  });
+  var parts = [];
+  if (c.calc) parts.push('计算大题 ' + c.calc);
+  if (c.num) parts.push('数值填空 ' + c.num);
+  if (c.short) parts.push('简答 ' + c.short);
+  if (c.single) parts.push('单选 ' + c.single);
+  if (c.multi) parts.push('多选 ' + c.multi);
+  return parts.join(' · ');
+}
+function sortFenliList(list) {
+  if (QUIZ_STATE.random) return list;
+  var idxMap = {};
+  list.forEach(function (q, i) { idxMap[q.id] = i; });
+  return list.slice().sort(function (a, b) {
+    var ca = FENLI_CH_ORDER[a.ch] || 99;
+    var cb = FENLI_CH_ORDER[b.ch] || 99;
+    if (ca !== cb) return ca - cb;
+    if (QUIZ_STATE.prioSort) {
+      var pa = fenliPrioInfo(a).score;
+      var pb = fenliPrioInfo(b).score;
+      if (pa !== pb) return pb - pa;
+    }
+    return idxMap[a.id] - idxMap[b.id];
+  });
+}
+function renderFenliBankBody(rawList) {
+  if (!rawList.length) {
+    return '<div class="panel panel-pad" style="color:var(--ink-muted)">当前筛选条件下没有题目，可切换来源或取消「仅看错题」。</div>';
+  }
+  const list = sortFenliList(rawList);
+  const showChHdr = (QUIZ_STATE.bankCh === 'all' && !QUIZ_STATE.random);
+  const useFold = QUIZ_STATE.fold && !QUIZ_STATE.random;
+  if (!useFold) {
+    let lastCh = '', htmlParts = [];
+    list.forEach(function (q, idx) {
+      if (showChHdr && q.ch !== lastCh) {
+        lastCh = q.ch;
+        const chCnt = list.filter(function (x) { return x.ch === lastCh; }).length;
+        htmlParts.push('<div class="ch-sec-hdr"><span class="ch-sec-title">📘 ' + esc(quizChapterShort(lastCh)) + '</span><span class="ch-sec-meta">共 ' + chCnt + ' 题' + (QUIZ_STATE.prioSort ? ' · 重点已排前' : '') + '</span></div>');
+      }
+      htmlParts.push(renderSingleQuizCardHTML(q, idx));
+    });
+    return htmlParts.join('');
+  }
+  const gMap = {}, groups = [];
+  list.forEach(function (q) {
+    const meta = FENLI_FOLD_MAP[q.id];
+    const gid = meta ? meta.gid : ('solo_' + q.id);
+    if (!gMap[gid]) {
+      gMap[gid] = { gid: gid, ch: q.ch, title: meta ? meta.title : '', items: [] };
+      groups.push(gMap[gid]);
+    }
+    gMap[gid].items.push(q);
+  });
+  groups.sort(function (a, b) {
+    const ca = FENLI_CH_ORDER[a.ch] || 99;
+    const cb = FENLI_CH_ORDER[b.ch] || 99;
+    if (ca !== cb) return ca - cb;
+    if (QUIZ_STATE.prioSort) {
+      const pa = fenliPrioInfo(a.items[0]).score;
+      const pb = fenliPrioInfo(b.items[0]).score;
+      if (pa !== pb) return pb - pa;
+      if (b.items.length !== a.items.length) return b.items.length - a.items.length;
+    }
+    return 0;
+  });
+  const foldedCnt = list.length - groups.length;
+  const out = [];
+  if (foldedCnt > 0) {
+    out.push('<div class="fold-bar-tip"><span>📦 <b>同考法母题折叠已开启</b>：已将 ' + list.length + ' 题精简为 <b>' + groups.length + ' 组母题</b>（折叠 ' + foldedCnt + ' 道历年卷/作业同考法重复题），每章红笔必考与计算大题排最前。</span><button type="button" class="action-btn" data-q-fold="1">展开全部 ' + list.length + ' 题</button></div>');
+  }
+  let lastCh = '', dispIdx = 0;
+  groups.forEach(function (g) {
+    if (showChHdr && g.ch !== lastCh) {
+      lastCh = g.ch;
+      const chGs = groups.filter(function (x) { return x.ch === lastCh; });
+      const chQs = chGs.reduce(function (s, x) { return s + x.items.length; }, 0);
+      out.push('<div class="ch-sec-hdr"><span class="ch-sec-title">📘 ' + esc(quizChapterShort(lastCh)) + '</span><span class="ch-sec-meta">' + chGs.length + ' 组母题（原 ' + chQs + ' 题）' + (QUIZ_STATE.prioSort ? ' · 重点必考排最前' : '') + '</span></div>');
+    }
+    const lead = g.items[0];
+    const dups = g.items.slice(1);
+    const leadHtml = renderSingleQuizCardHTML(lead, dispIdx++);
+    if (!dups.length) {
+      out.push('<div class="mother-group">' + leadHtml + '</div>');
+    } else {
+      const doneDup = dups.filter(fenliIsAnswered).length;
+      const isOpen = !!FENLI_OPEN_FOLDS[g.gid];
+      out.push('<div class="mother-group has-dups">' + leadHtml +
+        '<details class="dup-fold" data-fold-gid="' + esc(g.gid) + '"' + (isOpen ? ' open' : '') + '>' +
+        '<summary class="dup-fold-sum"><span class="dup-fold-left"><span class="dup-fold-cnt">同考法 +' + dups.length + ' 题</span>' +
+        '<span class="dup-fold-title">' + esc(g.title) + '</span>' +
+        '<span class="dup-fold-meta" data-fold-meta="' + esc(g.gid) + '">（含 ' + esc(fenliFoldTypeSummary(dups)) + ' · 已练 ' + doneDup + '/' + dups.length + '）</span></span>' +
+        '<span class="dup-fold-cta">展开对比</span></summary>' +
+        '<div class="dup-fold-body">' + dups.map(function (dq, di) { return renderSingleQuizCardHTML(dq, di); }).join('') + '</div>' +
+        '</details></div>');
+    }
+  });
+  return out.join('');
+}
+
 function getFilteredQuizBank() {
   const bank = (typeof QUIZ_BANK !== 'undefined' && Array.isArray(QUIZ_BANK)) ? QUIZ_BANK : [];
   const qStore = Store.data.quiz || {};
@@ -14304,7 +14481,7 @@ function renderSingleQuizCardHTML(q, displayIdx) {
       <div class="q-head">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
           <span style="font-size:var(--text-sm);font-weight:800;color:var(--ink-muted)">#${displayIdx + 1}</span>
-          <span class="policy-flag subtle">${esc(TYPE_LABEL_MAP[q.type] || q.type)}</span>
+          ${fenliPrioBadge(q)}<span class="policy-flag subtle">${esc(TYPE_LABEL_MAP[q.type] || q.type)}</span>
           <span class="policy-flag ${q.sourceTag === '红笔必考' ? 'must' : 'source'}">${esc(q.sourceTag || '课件原题')}</span>${(q.papers && q.papers.length && typeof PAPER_BADGE_MAP !== 'undefined') ? q.papers.map(function(pc){ return '<span class="policy-flag subtle">' + esc(PAPER_BADGE_MAP[pc] || pc) + '</span>'; }).join('') : ''}
           <span style="font-size:var(--text-sm);color:var(--ink-muted)">${esc(quizChapterShort(q.ch))}</span>
         </div>
@@ -14379,6 +14556,8 @@ function renderBankViewHTML() {
       </div>
 
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-left:auto">
+        <button type="button" class="action-btn ${QUIZ_STATE.fold && !QUIZ_STATE.random ? 'primary' : ''}" data-q-fold="1">${QUIZ_STATE.fold ? '📦 已按母题折叠' : '📄 已展开全部'}</button>
+        <button type="button" class="action-btn ${QUIZ_STATE.prioSort && !QUIZ_STATE.random ? 'primary' : ''}" data-q-prio="1">${QUIZ_STATE.prioSort ? '🔥 重点已置顶' : '🔢 原题序'}</button>
         <button type="button" class="action-btn ${QUIZ_STATE.wrongOnly ? 'primary' : ''}" data-q-wrong="1">仅看错题 (${qs.wrong})</button>
         <button type="button" class="action-btn ${QUIZ_STATE.bookmarkOnly ? 'primary' : ''}" data-q-bmonly="1">仅看收藏</button>
         <button type="button" class="action-btn ${QUIZ_STATE.random ? 'primary' : ''}" data-q-random="1">${QUIZ_STATE.random ? '已随机排序' : '随机顺序'}</button>
@@ -14409,9 +14588,7 @@ function renderBankViewHTML() {
       </div>`;
     })()}
     <div id="quizBankList">
-      ${list.length
-        ? list.map((q, idx) => renderSingleQuizCardHTML(q, idx)).join('')
-        : `<div class="panel panel-pad" style="color:var(--ink-muted)">当前筛选条件下没有题目，可切换来源或取消「仅看错题」。</div>`}
+      ${renderFenliBankBody(list)}
     </div>
   `;
 }
@@ -15165,6 +15342,10 @@ function bindGlobalEvents() {
     if (qch) { QUIZ_STATE.bankCh = qch.dataset.qCh; renderApp(false); return; }
     const qty = t.closest('[data-q-type]');
     if (qty) { QUIZ_STATE.bankType = qty.dataset.qType; renderApp(false); return; }
+    const foldSum = t.closest('details.dup-fold > summary');
+    if (foldSum) { const _d = foldSum.parentElement; const _g = _d && _d.getAttribute('data-fold-gid'); if (_g) setTimeout(() => { FENLI_OPEN_FOLDS[_g] = _d.open; }, 0); return; }
+    if (t.closest('[data-q-fold]')) { QUIZ_STATE.fold = !QUIZ_STATE.fold; QUIZ_STATE.random = false; renderApp(false); return; }
+    if (t.closest('[data-q-prio]')) { QUIZ_STATE.prioSort = !QUIZ_STATE.prioSort; QUIZ_STATE.random = false; renderApp(false); return; }
     if (t.closest('[data-q-wrong]')) { QUIZ_STATE.wrongOnly = !QUIZ_STATE.wrongOnly; renderApp(false); return; }
     if (t.closest('[data-q-bmonly]')) { QUIZ_STATE.bookmarkOnly = !QUIZ_STATE.bookmarkOnly; renderApp(false); return; }
     if (t.closest('[data-q-random]')) {
